@@ -12,6 +12,7 @@ their Maven projects.
 | [lab-02](labs/lab-02) | Join Spring Boot to the appointment product | `cd labs/lab-02 && mvn -q verify` |
 | [lab-03](labs/lab-03) | Tests, PostgreSQL, JDBC, and transactions | Start PostgreSQL, then `cd labs/lab-03 && mvn -q verify` |
 | [midterm](labs/midterm) | Flyway migrations and Hibernate ORM | Start PostgreSQL, then `cd labs/midterm && mvn verify` |
+| [lab-04](labs/lab-04) | Appointment REST contract, profiles, and Actuator | Start PostgreSQL, then `cd labs/lab-04 && mvn -q verify` |
 
 ## Structure
 
@@ -22,4 +23,5 @@ their Maven projects.
 - `labs/lab-03` - third lab: mocked notification port, hand-written SQL,
   JDBC persistence, and transaction tests against PostgreSQL.
   See its README for database setup and `DEFENSE-RU.md` for defense notes.
-- Future labs should be added as `labs/lab-04`, `labs/lab-05`, and so on.
+- `labs/lab-04` - REST create and read for the same appointment product,
+  with OpenAPI documentation, environment profiles, and Actuator.
