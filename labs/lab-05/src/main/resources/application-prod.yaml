@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${CSS_DB_URL}
+    username: ${CSS_DB_USER}
+    password: ${CSS_DB_PASSWORD}
+
+app:
+  jwt:
+    secret: ${CSS_JWT_SECRET}
+  downstream:
+    base-url: ${CSS_DOWNSTREAM_BASE_URL:http://localhost:9090}
+    timeout: ${CSS_DOWNSTREAM_TIMEOUT:2s}

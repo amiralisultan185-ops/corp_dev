@@ -1,0 +1,198 @@
+{
+  "lab": "Laboratory Work 7 - Inspecting Mobile Application Traffic",
+  "approach": "User performs steps; assistant explains, checks screenshots, and builds report from observed results.",
+  "evidence": [
+    {
+      "id": "01",
+      "path": "screenshots/01_reqable_interface.png",
+      "source": "User-provided screenshot",
+      "observations": [
+        "Reqable desktop is open with Russian interface.",
+        "Capture is stopped: the Record button shows a play symbol.",
+        "Traffic count is zero.",
+        "The certificate shield is green; browser HTTPS trust has not yet been tested.",
+        "Proxy address displayed in the toolbar: 172.29.160.1:9000; system proxy use has not yet been verified."
+      ],
+      "caption_ru": "Рисунок 1 — Главное окно Reqable до начала захвата трафика."
+    },
+    {
+      "id": "02",
+      "path": "screenshots/02_capture_active_favicon_selected.png",
+      "source": "User-provided screenshot",
+      "observations": [
+        "Capture is running: the top-right button shows Pause; 85 traffic entries are visible.",
+        "System proxy globe and certificate shield are green.",
+        "GET https://httpbin.org/get is visible as row ID 11; its response details are not selected.",
+        "The selected request is GET https://httpbin.org/favicon.ico, row ID 19, with HTTP/2 status 404 and response content-type text/html.",
+        "Other applications traffic is also visible in the list; the final report should use focused screenshots of the test endpoint."
+      ],
+      "caption_ru": "Рисунок 2 — Захват трафика включён; в списке присутствует GET /get, а в подробностях выбран дополнительный запрос значка сайта /favicon.ico."
+    },
+    {
+      "id": "03",
+      "path": "screenshots/03_get_status_200_json_type.png",
+      "source": "User-provided screenshot",
+      "observations": [
+        "Capture is stopped; 348 traffic entries are listed.",
+        "Selected row ID 11 is GET https://httpbin.org/get.",
+        "Upper request Body tab shows No body.",
+        "Lower response Raw tab shows HTTP/2 200 and content-type: application/json.",
+        "Response content-length is 915.",
+        "The response JSON body and an actual request header have not yet been shown."
+      ],
+      "caption_ru": "Рисунок 3 — Запрос GET https://httpbin.org/get: ответ HTTP/2 200 с типом содержимого application/json; тело запроса отсутствует."
+    },
+    {
+      "id": "04",
+      "path": "screenshots/04_get_request_headers_response_json.png",
+      "source": "User-provided screenshot",
+      "observations": [
+        "Selected row ID 11 is GET https://httpbin.org/get from Chrome; capture is stopped.",
+        "Upper request Headers panel displays HTTP/2 pseudoheaders :method GET, :authority httpbin.org, :path /get, and :scheme https.",
+        "A regular request header visible in the upper panel is sec-ch-ua-platform: \"Windows\".",
+        "Lower response Body panel shows JSON with args: {} and a headers object containing echoed request information.",
+        "The response badge shows HTTP/2 and status 200.",
+        "The visible JSON includes Accept, Accept-Encoding, Accept-Language, Host, Priority, and Sec-Ch-Ua; origin and url are not visible in this screenshot."
+      ],
+      "caption_ru": "Рисунок 4 — Заголовки запроса GET /get и JSON ответа сервера: пустые параметры args и возвращённые сведения о заголовках запроса."
+    },
+    {
+      "id": "05",
+      "path": "screenshots/05_https_headers_status_200.png",
+      "source": "User-provided screenshot",
+      "observations": [
+        "Capture is stopped; 361 entries are listed.",
+        "Selected row ID 349 is GET https://httpbin.org/headers from Chrome.",
+        "Request summary shows Completed, protocol h2, response code 200, and remote endpoint port 443.",
+        "Lower response Body panel displays JSON with an object named headers containing request information echoed by the server.",
+        "The HTTP variant has not yet been tested; no HTTP result or redirect is established by this screenshot."
+      ],
+      "caption_ru": "Рисунок 5 — HTTPS-запрос GET /headers: протокол HTTP/2, код ответа 200 и JSON с заголовками полученного сервером запроса."
+    },
+    {
+      "id": "06",
+      "path": "screenshots/06_http_headers_status_200.png",
+      "source": "User-provided screenshot",
+      "observations": [
+        "Capture is stopped; 401 entries are listed.",
+        "Selected row ID 378 is GET http://httpbin.org/headers from Chrome.",
+        "Request summary shows Completed, HTTP/1.1, response status 200, remote endpoint port 80, and proxy protocol http.",
+        "The plain HTTP request itself returned status 200; this selected entry is not an HTTP redirect.",
+        "Lower response Body panel displays JSON containing a headers object.",
+        "No active eavesdropping, data modification, credential transmission, or exploit was performed. Plain HTTP exposure is discussed as a potential risk."
+      ],
+      "caption_ru": "Рисунок 6 — HTTP-запрос GET /headers: протокол HTTP/1.1, порт 80, код ответа 200 и JSON ответа сервера."
+    },
+    {
+      "id": "07",
+      "path": "screenshots/07_query_course_response_args.png",
+      "source": "User-provided screenshot",
+      "observations": [
+        "Capture is stopped; 418 traffic entries are listed.",
+        "Selected row ID 408 is GET https://httpbin.org/anything?course=mobile-security.",
+        "Upper summary shows protocol h2, response status 200, and remote endpoint port 443.",
+        "An upper Parameters (1) tab indicates one parsed URL parameter.",
+        "Lower response JSON explicitly shows args containing course: mobile-security.",
+        "The screenshot establishes that the server received the query parameter and returned it in the response; no sensitive data was placed in the URL."
+      ],
+      "caption_ru": "Рисунок 7 — Параметр course=mobile-security в URL запроса и значение course в объекте args JSON-ответа."
+    }
+  ],
+  "task_status": {
+    "task1": "practical_complete",
+    "task2": "practical_complete",
+    "task3": "practical_complete",
+    "task4": "practical_complete",
+    "task5": "answers_reviewed_with_corrections"
+  },
+  "task2_observations": {
+    "request_url": "https://httpbin.org/get",
+    "http_method": "GET",
+    "response_status": 200,
+    "response_content_type": "application/json",
+    "request_header": "sec-ch-ua-platform: \"Windows\""
+  },
+  "next_step": "User reviews the Russian PDF report and can restate in their own words why a trusted certificate is needed for HTTPS inspection. No additional traffic captures are required by the supplied assignment.",
+  "task2_explanations_ru": {
+    "get": "Метод GET используется для получения представления ресурса; в данном опыте запрос отправлен без тела.",
+    "status": "Код 200 указывает, что запрос успешно обработан.",
+    "returned_data": "Сервер вернул JSON с пустым объектом args и объектом headers, содержащим сведения о полученном запросе.",
+    "args": "args пуст, поскольку URL /get в этом опыте не содержит параметров запроса.",
+    "request_header": "sec-ch-ua-platform: \"Windows\" сообщает платформу браузера в составе Client Hints."
+  },
+  "task3_observations": {
+    "https": {
+      "url": "https://httpbin.org/headers",
+      "method": "GET",
+      "application": "Chrome",
+      "row_id": 349,
+      "scheme": "https",
+      "http_version": "HTTP/2 (h2)",
+      "response_status": 200,
+      "remote_port": 443,
+      "response_body": "JSON object named headers with echoed request information"
+    },
+    "http": {
+      "url": "http://httpbin.org/headers",
+      "method": "GET",
+      "application": "Chrome",
+      "row_id": 378,
+      "scheme": "http",
+      "http_version": "HTTP/1.1",
+      "response_status": 200,
+      "remote_port": 80,
+      "redirect_observed": false,
+      "response_body": "JSON object named headers with echoed request information"
+    }
+  },
+  "task3_explanations_ru": {
+    "encryption": "HTTPS использует TLS для шифрования данных при передаче, защиты целостности и проверки подлинности сервера при корректной проверке сертификата. Обычный HTTP не обеспечивает этих свойств.",
+    "server_security": "HTTPS не гарантирует отсутствие уязвимостей на сервере и безопасное хранение данных в приложении.",
+    "version": "В опыте HTTPS использовал HTTP/2, а HTTP использовал HTTP/1.1. Версия HTTP сама по себе не определяет наличие шифрования: HTTP/1.1 также может работать через HTTPS.",
+    "status": "Оба ответа имеют код 200, который означает успешную обработку запроса; этот код не является оценкой безопасности соединения.",
+    "risk": "Потенциальный риск: передача мобильным приложением пароля или токена по обычному HTTP допускает чтение и подмену трафика участником, контролирующим сетевой путь. Этот сценарий в лабораторной не эксплуатировался.",
+    "recommendation": "Передавать чувствительные данные через HTTPS с корректной проверкой сертификатов."
+  },
+  "task4_observations": {
+    "url": "https://httpbin.org/anything?course=mobile-security",
+    "method": "GET",
+    "http_version": "HTTP/2 (h2)",
+    "response_status": 200,
+    "row_id": 408,
+    "query_parameter": {
+      "name": "course",
+      "value": "mobile-security"
+    },
+    "response_json_path": "args.course",
+    "response_value": "mobile-security"
+  },
+  "task4_explanations_ru": {
+    "query_parameter": "Параметр запроса передаётся в URL после знака вопроса в форме имя=значение. В опыте имя — course, значение — mobile-security.",
+    "value_locations": "Значение mobile-security видно в URL запроса и в args.course JSON-ответа. Вкладка Параметры (1) также доступна, но её содержимое на присланном скриншоте не открыто.",
+    "url_sensitive_data": "Чувствительные данные не следует помещать в URL: путь и параметры могут сохраняться в истории браузера и журналах сервера или прокси. HTTPS защищает путь и параметры в сетевой передаче, но не предотвращает их запись на конечных устройствах и доверенных посредниках."
+  },
+  "task5_review_ru": {
+    "user_answer1": "Видеть запросы и передаваемый трафик, GET, POST и другие методы.",
+    "user_answer2": "Доступен на компьютере и телефоне.",
+    "user_answer3": "Проследить, куда уходит трафик.",
+    "user_answer4": "Запустить программу и перейти по ссылке.",
+    "review": "Ответы 1 и 2 верны. В ответе 3 нужно назвать конкретный риск, например передачу токена по HTTP. Ответ 4 дополнен настройкой прокси, доверенного корневого сертификата и включением захвата.",
+    "explanation": "Прокси направляет запросы браузера через Reqable, а доверие к корневому сертификату позволяет программе показывать содержимое HTTPS. В данном опыте эти условия работали; одного запуска без такой настройки недостаточно."
+  },
+  "report": {
+    "path": "Lab7_Traffic_Inspection_Sultan_Amirali_RU.pdf",
+    "language": "ru",
+    "author": "Sultan Amirali",
+    "group": null,
+    "date": "2026-11-24",
+    "pages": 5,
+    "figures": 6,
+    "checks": [
+      "All five final PNG pages visually inspected",
+      "Required observed values verified in extracted PDF text",
+      "Author metadata verified",
+      "Three official documentation links verified as PDF annotations"
+    ],
+    "status": "ready_for_user_review"
+  }
+}

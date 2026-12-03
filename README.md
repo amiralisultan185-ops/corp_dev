@@ -13,6 +13,7 @@ their Maven projects.
 | [lab-03](labs/lab-03) | Tests, PostgreSQL, JDBC, and transactions | Start PostgreSQL, then `cd labs/lab-03 && mvn -q verify` |
 | [midterm](labs/midterm) | Flyway migrations and Hibernate ORM | Start PostgreSQL, then `cd labs/midterm && mvn verify` |
 | [lab-04](labs/lab-04) | Appointment REST contract, profiles, and Actuator | Start PostgreSQL, then `cd labs/lab-04 && mvn -q verify` |
+| [lab-05](labs/lab-05) | Appointment JWT security and custom access desk | Start PostgreSQL, then `cd labs/lab-05 && mvn -q verify` |
 
 ## Structure
 
@@ -25,3 +26,5 @@ their Maven projects.
   See its README for database setup and `DEFENSE-RU.md` for defense notes.
 - `labs/lab-04` - REST create and read for the same appointment product,
   with OpenAPI documentation, environment profiles, and Actuator.
+- `labs/lab-05` - BCrypt login, 15-minute JWTs, receptionist/coordinator roles,
+  a persisted confirmation action, and a custom auth page at `http://localhost:8080/`.

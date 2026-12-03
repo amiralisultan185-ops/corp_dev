@@ -33,3 +33,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Generated PDF previews ###
+/tmp/pdfs/
+/outputs/*/qa/

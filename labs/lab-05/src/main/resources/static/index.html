@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153e38">
+  <title>Appointment · Sign in</title>
+  <link rel="stylesheet" href="/auth.css">
+  <script src="/auth.js" defer></script>
+</head>
+<body>
+  <div id="login-page" class="login-page">
+    <header class="login-header">
+      <a class="brand" href="/" aria-label="Appointment home"><span class="brand-mark">a<span>•</span></span>appointment<span class="brand-dot">.</span></a>
+      <span class="environment">LOCAL DEVELOPMENT</span>
+    </header>
+    <main class="login-layout">
+      <section class="login-story" aria-labelledby="welcome-heading">
+        <p class="eyebrow">THE APPOINTMENT DESK</p>
+        <h1 id="welcome-heading">Every visit starts <br>with a hello<span>.</span></h1>
+        <p class="login-intro">Sign in to your workspace. Register a visit, follow its progress, and give it the go-ahead.</p>
+        <div class="login-role"><span class="avatar">R</span><div><strong>CLIENT</strong><p>Create appointments and check their status.</p></div></div>
+        <div class="login-role"><span class="avatar senior">C</span><div><strong>STAFF</strong><p>Manage appointments and confirm requested visits.</p></div></div>
+        <div class="login-policy"><span aria-hidden="true">✓</span> A clear next step for every appointment.<small>REQUESTED → CONFIRMED → COMPLETED</small></div>
+      </section>
+      <section class="card login-card" aria-labelledby="login-heading">
+        <div class="card-heading"><span class="step">01</span><span class="eyebrow">WELCOME BACK</span></div>
+        <h2 id="login-heading">Sign in to Appointment.</h2>
+        <p class="muted">Your appointment workspace is one step away.</p>
+        <form id="login-form" action="/api/v1/auth/login" method="post" novalidate>
+          <label for="username">Username</label><input id="username" name="username" autocomplete="username" placeholder="Enter your username" required>
+          <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button class="button primary full-width" type="submit" id="login-button">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <button class="text-button" id="account-mode" type="button">New here? Create an account</button>
+        <p class="muted" id="account-hint">Use your own account, or create one with a username and password.</p>
+        <p id="login-feedback" class="inline-feedback" role="status">Sign in for 15 minutes of access to your workspace.</p>
+        <div id="login-result" class="login-result result-main" hidden aria-live="polite">
+          <div class="result-summary"><span class="http-status neutral" id="login-result-status"></span><strong id="login-result-title"></strong></div>
+          <p id="login-result-detail" class="muted"></p>
+          <pre id="login-result-json" hidden></pre>
+        </div>
+        <div class="dev-accounts" id="access-guide">
+          <div class="section-label">CLASSROOM ACCOUNTS <span>DEV ONLY</span></div>
+          <button class="account-option" type="button" data-account="client"><span class="avatar">R</span><span><strong>Client</strong><small><code>client</code> / <code>client-dev</code></small></span><span class="account-arrow" aria-hidden="true">↗</span></button>
+          <button class="account-option" type="button" data-account="employee"><span class="avatar senior">C</span><span><strong>Employee</strong><small><code>employee</code> / <code>employee-dev</code></small></span><span class="account-arrow" aria-hidden="true">↗</span></button>
+          <p class="account-note">Select an account to fill the form, then press Sign in.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="login-footer"><span>Appointment · A little order. A better visit.</span><a href="/swagger-ui.html" target="_blank" rel="noopener">API reference ↗</a></footer>
+  </div>
+
+  <div id="appointments-page" class="work-page" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/appointments" data-route="/appointments" aria-label="Appointment workspace"><span class="brand-mark">a<span>•</span></span>appointment<span class="brand-dot">.</span></a>
+      <p class="nav-label">YOUR WORKSPACE</p>
+      <a class="nav-link active" href="/appointments" data-route="/appointments"><span aria-hidden="true">▦</span> Appointments <span class="nav-arrow">↗</span></a>
+      <a class="nav-link" href="#role-guide"><span aria-hidden="true">◎</span> Role guide</a>
+      <a class="nav-link" href="/swagger-ui.html" target="_blank" rel="noopener"><span aria-hidden="true">↗</span> API reference</a>
+      <div class="sidebar-note"><span class="small-dot"></span> A little order. A better visit.<p>Request. Confirm. Follow through.</p></div>
+      <div class="sidebar-footer"><span class="dev-indicator"></span> Development workspace <small>CSS-3008 · Lab 05</small></div>
+    </aside>
+    <main id="workspace">
+      <header class="topbar"><div>WORKSPACE <span>/</span> APPOINTMENTS</div><span class="environment">LOCAL DEVELOPMENT</span></header>
+      <section class="page-heading">
+        <div><p class="eyebrow">YOUR APPOINTMENT WORKSPACE</p><h1>Every visit, in order<span>.</span></h1><p class="intro">Register appointments, check their progress, and confirm the next step.</p></div>
+        <div class="heading-art" aria-hidden="true"><span>✓</span><i></i><b>01</b></div>
+      </section>
+      <div class="session-strip" aria-live="polite">
+        <span class="session-icon" aria-hidden="true">◎</span>
+        <div><strong id="session-name"></strong><span id="session-role"></span></div>
+        <span class="session-time" id="session-time"></span>
+        <button type="button" class="text-button" id="logout">Log out <span aria-hidden="true">↗</span></button>
+      </div>
+      <section class="card request-list" aria-labelledby="requests-heading">
+        <div class="activity-header"><div><p class="eyebrow">APPOINTMENT REQUESTS</p><h2 id="requests-heading">My appointments</h2></div><button class="button secondary" id="refresh-appointments" type="button">Refresh</button></div>
+        <p id="requests-hint" class="muted">Your requests and their current status.</p>
+        <div id="request-items" class="request-items" aria-live="polite"></div>
+      </section>
+      <div class="workspace-grid">
+        <section class="card appointment-card" aria-labelledby="appointment-heading">
+          <div class="card-heading"><span class="step">01</span><span class="eyebrow">YOUR APPOINTMENT</span><span class="status-pill" id="appointment-status">NO RECORD SELECTED</span></div>
+          <h2 id="appointment-heading">Start with a request.</h2>
+          <p class="muted">Clients send requests. Employees review and accept them.</p>
+          <form id="create-form" action="/api/v1/appointments" method="post" novalidate>
+            <div class="form-row"><div><label for="business-key">Business key</label><input id="business-key" name="businessKey" placeholder="APT-…" required></div><div><label for="title">Visit title</label><input id="title" name="title" value="First visit" maxlength="120" required></div></div>
+            <button class="button dark" type="submit" id="create-button">Create appointment <span aria-hidden="true">+</span></button>
+          </form>
+          <div class="read-row"><div><label for="appointment-id">Appointment UUID</label><input id="appointment-id" name="id" placeholder="Create a record or paste a UUID"></div><button class="button secondary" id="read-button" type="button">Read <span aria-hidden="true">↗</span></button></div>
+          <p class="field-hint" id="record-hint">Your selected record stays here when you switch accounts.</p>
+          <button class="button secondary" id="delete-button" type="button" data-client-only>Delete my request</button>
+        </section>
+        <div class="work-column">
+          <section class="confirm-card" data-staff-only aria-labelledby="confirm-heading">
+            <div class="confirm-symbol" aria-hidden="true">✓</div>
+            <div class="confirm-copy"><div class="eyebrow">02 · STAFF ACTION</div><h2 id="confirm-heading">Give it the go-ahead.</h2><p>Confirm a requested appointment.<br><strong>REQUESTED <span aria-hidden="true">→</span> CONFIRMED</strong></p></div>
+            <button class="button primary" type="button" id="confirm-button">Accept appointment <span aria-hidden="true">→</span></button>
+            <div class="reject-controls"><label for="rejection-reason">Reason for rejection</label><textarea id="rejection-reason" maxlength="500" rows="3" placeholder="Explain why this request cannot be accepted"></textarea><button class="button secondary" type="button" id="reject-button">Reject appointment</button></div>
+            <p id="transition-feedback" class="transition-feedback" role="status">Select an incoming request, then accept the appointment.</p>
+          </section>
+          <section id="role-guide" class="card role-guide" aria-labelledby="role-heading">
+            <p class="eyebrow">WHO CAN DO WHAT</p><h2 id="role-heading">The right role. The right action.</h2>
+            <p><strong>CLIENT</strong><br>Send a request and track your own appointments.</p>
+            <p><strong>STAFF</strong><br>Review incoming requests and accept appointments.</p>
+          </section>
+        </div>
+      </div>
+      <section class="card activity-card" aria-labelledby="activity-heading">
+        <div class="activity-header"><div><span class="eyebrow">THE PAPER TRAIL</span><h2 id="activity-heading">See what happened.</h2></div><span class="activity-caption">HTTP status · response · correlation ID</span></div>
+        <div class="result-layout"><div class="result-main" aria-live="polite"><div class="result-summary"><span class="http-status neutral" id="result-status">READY</span><strong id="result-title">Your next action appears here.</strong></div><p id="result-detail" class="muted">Create a request, then try confirming it with each role.</p><pre id="result-json" hidden></pre></div><ol id="activity-log" class="activity-log" aria-label="Recent requests"><li class="empty-activity">A clean slate.<br><span>Your recent requests will appear here.</span></li></ol></div>
+      </section>
+      <footer class="page-footer"><span>Appointment <span aria-hidden="true">/</span> Built around the next step.</span><span>CLIENT & STAFF</span></footer>
+    </main>
+  </div>
+</body>
+</html>
