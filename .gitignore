@@ -37,3 +37,4 @@ build/
 ### Generated PDF previews ###
 /tmp/pdfs/
 /outputs/*/qa/
+/outputs/lab06/*.log

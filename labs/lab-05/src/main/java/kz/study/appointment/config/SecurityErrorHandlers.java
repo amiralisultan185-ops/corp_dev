@@ -40,6 +40,6 @@ public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDe
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         mapper.writeValue(response.getOutputStream(), new ApiError(code, message,
-                (String) request.getAttribute(CorrelationIdFilter.ATTRIBUTE)));
+                CorrelationIdFilter.correlation()));
     }
 }

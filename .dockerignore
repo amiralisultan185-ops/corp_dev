@@ -1,0 +1,12 @@
+**/target
+.git
+**/.idea
+**/.env
+**/.env.*
+**/*.md
+**/.local-postgres
+**/.local-postgres.log
+outputs
+output
+tmp
+labs/quiz-2

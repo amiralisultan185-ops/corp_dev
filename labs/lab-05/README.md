@@ -1,4 +1,7 @@
-# CSS-3008 Lab 5 — Appointment access desk
+# CSS-3008 Labs 5–6 — Appointment access desk
+
+Lab 6 extends this same application. The root [README](../../README.md)
+defines the Downstream contract, Docker run command, CI and freeze.
 
 Russian code defense guide: [DEFENSE-CODE-RU.md](<C:/Users/Амир/Documents/ChatGPT/корп разработка/labs/lab-05/DEFENSE-CODE-RU.md>) — source locations, explanations, demonstration steps and assignment differences.
 
@@ -68,8 +71,9 @@ The existing policy still allows `REQUESTED → CONFIRMED → COMPLETED` and rej
 skipping confirmation or moving a completed appointment.
 
 This lab exposes **confirm**, the existing `REQUESTED → CONFIRMED` transition.
-It updates the stored status and keeps the row. Reconfirming or trying to
-confirm a completed appointment returns `409 INVALID_TRANSITION`.
+It updates the stored status and keeps the row. Lab 6 makes reconfirmation
+idempotent: it returns 200/CONFIRMED without another notification. Trying to
+confirm a completed appointment still returns `409 INVALID_TRANSITION`.
 
 ## Run
 
@@ -102,7 +106,8 @@ Only one lab application can use port 8080 at a time.
 `dev` is the default profile. It uses database `css`, user/password `css`/`css`,
 and schema `appointment_midterm`, just like Lab 4. Test contexts use the separate
 `appointment_lab5_test` schema. Do not run the `test` profile for normal work.
-The notification adapter only logs; no downstream HTTP call is made.
+The notification adapter attempts one HTTP POST `/notifications` after the
+status transaction commits. Its failure preserves the success response.
 
 ## Access rules
 
@@ -114,7 +119,8 @@ The notification adapter only logs; no downstream HTTP call is made.
 | `GET /api/v1/appointments/{id}` — read | own only | all | 401 |
 | `POST /api/v1/appointments/{id}/confirm` — locked status change | 403 | yes | 401 |
 | `GET /api/me` | yes | yes | 401 |
-| `GET /actuator/health` | anyone | anyone | allowed |
+| `GET /actuator/health`, `/actuator/info` | anyone | anyone | allowed |
+| `GET /actuator/env`, `/actuator/heapdump`, `/actuator/metrics` | 404 | 404 | 404 |
 | `GET /`, `/appointments`, `/index.html`, `/auth.css`, `/auth.js` — page shell/assets | anyone | anyone | allowed |
 | springdoc UI and `/v3/api-docs/**` | anyone | anyone | allowed |
 | Anything outside these API/public routes | 403 | 403 | 401 |
@@ -122,8 +128,9 @@ The notification adapter only logs; no downstream HTTP call is made.
 The locked matcher precedes `/api/v1/**`. Both the URL rule and the application
 service's `@PreAuthorize` require `STAFF`. The final rule is `denyAll()`.
 Unknown routes inside the general `/api/v1/**` namespace still need one of these
-roles and return 404 if no controller exists. `env`, `heapdump` and `info` are
-not authorized by this chain. Only health is public under Actuator.
+roles and return 404 if no controller exists. `env`, `heapdump` and `metrics`
+are not exposed and return 404. Health and info are
+public under Actuator.
 
 ## Dev-only accounts
 
@@ -149,7 +156,7 @@ manager rejects credentials: production user provisioning is outside this lab.
 6. Select the request and click **Accept appointment**: 200, CONFIRMED.
 7. Sign in as the same client again to see the updated status in their own list.
 8. A different client cannot see or read this request, even with its UUID.
-9. Anonymous requests are 401; a client token on `/confirm` is 403; a repeated confirmation is 409.
+9. Anonymous requests are 401; a client token on `/confirm` is 403; a repeated confirmation is 200 without another outbound POST.
 
 The JWT stays in a closure-local JavaScript variable. It never appears in page
 text, a URL, browser storage, or application logs. Refreshing or logging out
@@ -194,7 +201,7 @@ controller/method failures use the same `ApiError` record in the advice.
 `POST /api/v1/appointments/{id}/confirm` has no request DTO. Any supplied `actor`
 or `role` field is ignored. The actor comes exclusively from
 `Authentication.getName()`. The service checks the plain-Java domain policy,
-updates the database in one transaction, and logs the UUID and actor. The
+updates the database in one transaction, and logs only the UUID/status. The
 conditional update also checks the old status, preventing stale writes.
 
 Sessions are stateless; CSRF, form login, HTTP Basic, built-in logout and
@@ -212,7 +219,8 @@ configuration is needed. Swagger supports the **Authorize** Bearer control.
 A short/missing key fails configuration binding at startup. There is no JWT
 secret literal under `src/main/java`. Production additionally requires
 `CSS_DB_URL`, `CSS_DB_USER`, `CSS_DB_PASSWORD`. Do not activate `dev` in production.
-Downstream URL/timeout properties from Lab 4 remain configuration only.
+The downstream RestClient uses Lab 4's URL and timeout configuration;
+both connect and read timeouts use that Duration (dev remains 2s).
 
 ## Verification
 

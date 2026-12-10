@@ -22,12 +22,9 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import java.util.UUID;
-
 @RestControllerAdvice
 public class AppointmentErrorAdvice extends ResponseEntityExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(AppointmentErrorAdvice.class);
-    private static final String CORRELATION_HEADER = "X-Correlation-Id";
 
     @ExceptionHandler(RegistrationException.class)
     ResponseEntity<Object> registration(RegistrationException error, WebRequest request) {
@@ -68,13 +65,7 @@ public class AppointmentErrorAdvice extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception error, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        String correlationId = (String) request.getAttribute(CorrelationIdFilter.ATTRIBUTE, WebRequest.SCOPE_REQUEST);
-        if (correlationId == null) {
-            correlationId = request.getHeader(CORRELATION_HEADER);
-        }
-        if (correlationId == null || correlationId.isBlank()) {
-            correlationId = UUID.randomUUID().toString();
-        }
+        String correlationId = CorrelationIdFilter.correlation();
 
         ApiError response = switch (error) {
             case RegistrationException registration -> new ApiError(

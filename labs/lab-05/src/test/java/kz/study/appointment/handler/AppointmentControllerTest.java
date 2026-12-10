@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AppointmentController.class)
-@Import({SecurityConfig.class, SecurityErrorHandlers.class})
+@Import({SecurityConfig.class, SecurityErrorHandlers.class, kz.study.appointment.config.CorrelationIdFilter.class})
 @ContextConfiguration(classes = Application.class)
 class AppointmentControllerTest {
     private static final String PATH = "/api/v1/appointments";

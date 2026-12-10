@@ -112,8 +112,9 @@ public class AppointmentController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Confirm a REQUESTED appointment (STAFF only)")
-    @ApiResponse(responseCode = "200", description = "Status changed to CONFIRMED", useReturnTypeSchema = true)
+    @Operation(summary = "Confirm a REQUESTED appointment (STAFF only)",
+            description = "Commits CONFIRMED before notifying. Notification failure preserves 200; repeated confirmation does not notify again.")
+    @ApiResponse(responseCode = "200", description = "CONFIRMED, including a repeat or notification failure", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Invalid UUID",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "401", description = "Valid token required",

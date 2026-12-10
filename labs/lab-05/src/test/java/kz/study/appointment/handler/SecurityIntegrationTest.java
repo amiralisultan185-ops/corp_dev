@@ -89,7 +89,7 @@ class SecurityIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CONFIRMED"));
         assertEquals("CONFIRMED", storedStatus());
         mvc.perform(post(path + "/confirm").header("Authorization", "Bearer " + senior))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("INVALID_TRANSITION"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CONFIRMED"));
         assertEquals("CONFIRMED", storedStatus());
         mvc.perform(get(path)).andExpect(status().isUnauthorized());
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM appointment", Integer.class));

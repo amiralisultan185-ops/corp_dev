@@ -42,7 +42,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest({AppointmentController.class, AuthController.class})
 @ContextConfiguration(classes = Application.class)
-@Import({SecurityConfig.class, SecurityErrorHandlers.class, SecurityControllerTest.ServletConfig.class})
+@Import({SecurityConfig.class, SecurityErrorHandlers.class, kz.study.appointment.config.CorrelationIdFilter.class,
+        SecurityControllerTest.ServletConfig.class})
 @ImportAutoConfiguration({EndpointAutoConfiguration.class, WebEndpointAutoConfiguration.class,
         WebMvcEndpointManagementContextConfiguration.class, HealthContributorAutoConfiguration.class,
         HealthEndpointAutoConfiguration.class})
@@ -142,11 +143,19 @@ class SecurityControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/actuator/env", "/actuator/heapdump", "/actuator/info", "/anything"})
+    @ValueSource(strings = {"/anything"})
     void unmatchedPathsAre401Or403(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isUnauthorized());
         mvc.perform(get(path).with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF"))))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/actuator/env", "/actuator/heapdump", "/actuator/metrics"})
+    void unexposedActuatorEndpointsAre404(String path) throws Exception {
+        mvc.perform(get(path)).andExpect(status().isNotFound());
+        mvc.perform(get(path).with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF"))))
+                .andExpect(status().isNotFound());
     }
 
     @Test

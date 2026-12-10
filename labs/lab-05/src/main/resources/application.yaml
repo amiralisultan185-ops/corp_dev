@@ -21,6 +21,7 @@ spring:
       fail-on-trailing-tokens: true
 
 server:
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
     include-message: never
@@ -47,3 +48,7 @@ info:
 app:
   jwt:
     issuer: appointment
+
+logging:
+  pattern:
+    level: "%5p correlationId=%X{correlationId:-}"

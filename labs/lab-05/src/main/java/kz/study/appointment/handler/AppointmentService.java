@@ -9,12 +9,16 @@ import kz.study.appointment.domain.AppointmentNotifier;
 import kz.study.appointment.domain.AppointmentRepository;
 import kz.study.appointment.domain.DuplicateAppointment;
 import kz.study.appointment.domain.InvalidAppointmentTransition;
+import kz.study.appointment.domain.DownstreamRejected;
+import kz.study.appointment.domain.DownstreamUnavailable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import kz.study.appointment.persistence.AppointmentRequests;
 import java.util.List;
 
@@ -98,7 +102,7 @@ public class AppointmentService {
         if (!requests.deleteOwn(id, client)) {
             throw new InvalidAppointmentTransition("only requested or rejected appointments can be deleted");
         }
-        LOG.info("Appointment {} deleted by client {}", id.value(), client);
+        LOG.info("Appointment {} deleted", id.value());
     }
 
     @Transactional(readOnly = true)
@@ -107,6 +111,9 @@ public class AppointmentService {
     private Appointment transition(AppointmentId id, AppointmentStatus target, String actor) {
         if (!requests.active(id)) throw new AppointmentNotFound(id);
         Appointment current = appointments.findById(id).orElseThrow(() -> new AppointmentNotFound(id));
+        if (target instanceof AppointmentStatus.Confirmed && current.status().equals(target)) {
+            return current;
+        }
         try {
             rules.check(id, current.status(), target);
         } catch (IllegalStateException forbidden) {
@@ -116,8 +123,18 @@ public class AppointmentService {
         if (!appointments.updateStatus(id, current.status(), target)) {
             throw new InvalidAppointmentTransition("appointment status changed; read it and try again");
         }
-        notifier.statusChanged(id, target);
-        LOG.info("Appointment {} moved to {} by {}", id.value(), target.token(), actor);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    notifier.statusChanged(id, target);
+                    LOG.info("Appointment {} moved to {}; notifier completed", id.value(), target.token());
+                } catch (DownstreamUnavailable | DownstreamRejected error) {
+                    LOG.info("Appointment {} moved to {}; notifier failed: {}",
+                            id.value(), target.token(), error.getClass().getSimpleName());
+                }
+            }
+        });
         return new Appointment(current.id(), current.businessKey(), target, current.title());
     }
 
