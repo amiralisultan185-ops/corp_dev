@@ -137,11 +137,13 @@ push and pull request, using Temurin 21 and a healthy PostgreSQL 16 service.
 It uses the dev profile with `CSS_DEV_DB_URL` selecting the runner's local DB.
 There is no deploy job. The Docker image stays local.
 
-Green verify run: pending the first Lab 6 push and completed verification.
+Green verify run: [Actions verify for Lab 6](https://github.com/amiralisultan185-ops/corp_dev/actions/runs/48600959001)
+at commit `0ac83ca0151a9f1c1ddd4312e707f98da5ecc180`. PostgreSQL 16,
+Temurin 21 and `mvn -B -ntp verify` completed successfully.
 
 ## Rating 2 freeze
 
-See [CHANGELOG.md](CHANGELOG.md). Freeze begins after local container health
-is 200 and Actions verify is green. Until the defense, only bug fixes and
-README/diagram/CHANGELOG corrections are allowed. No new endpoints, tables,
-roles, services or deployment are part of this hand-in.
+See [CHANGELOG.md](CHANGELOG.md). **Rating 2 is frozen as of 2026-12-10**:
+local container health is 200 and Actions verify is green. Until the defense,
+only bug fixes and README/diagram/CHANGELOG corrections are allowed. No new
+endpoints, tables, roles, services or deployment are part of this hand-in.

@@ -20,6 +20,6 @@ that earlier submission; this checklist covers the current application.
 - [x] Actions: PostgreSQL 16, Temurin 21, `mvn -B -ntp verify`, push and PR, no deploy job
 - [x] Local root `mvn -q verify` passes (103 tests); Lab 3 regression counts remain unchanged (26)
 - [x] Docker build passes; same running prod container gives health 200 and env/metrics/heapdump 404; actual UID 10001
-- [ ] README links a completed green Actions verify run
-- [ ] CHANGELOG lists Rating 2 and ends with the freeze line
+- [x] README links a completed green Actions verify run: https://github.com/amiralisultan185-ops/corp_dev/actions/runs/48600959001
+- [x] CHANGELOG lists Rating 2 and ends with the freeze line
 - [x] No new endpoint, table, role or service in Lab 6; target excluded from Git

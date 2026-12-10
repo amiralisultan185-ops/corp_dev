@@ -55,7 +55,16 @@ completed checks above all passed against the same container afterward.
 
 ## GitHub Actions and freeze
 
-The workflow is prepared for PostgreSQL 16, Temurin 21 and
-`mvn -B -ntp verify` on push/PR. There is no deploy job.
-The completed CI run will be linked here after the first Lab 6 push.
-Local container health has passed. Freeze remains pending the green run.
+The workflow uses PostgreSQL 16, Temurin 21 and `mvn -B -ntp verify` on
+push/PR. There is no deploy job.
+
+[GitHub Actions verify](https://github.com/amiralisultan185-ops/corp_dev/actions/runs/48600959001)
+completed with **success** for commit
+`0ac83ca0151a9f1c1ddd4312e707f98da5ecc180` on 2026-12-10. The service
+initialization, checkout, Java setup, `mvn -B -ntp verify` and cleanup steps
+all succeeded.
+
+Local container health and Actions verification have passed. **Rating 2 is
+frozen on 2026-12-10: bug fixes only until the defense.** The final freeze
+commit updates documentation; application code, migrations, endpoints and
+roles stay at the verified Lab 6 implementation.
