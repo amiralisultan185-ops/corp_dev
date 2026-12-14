@@ -26,7 +26,7 @@ public class AuthController {
         this.tokens = tokens;
     }
 
-    @Operation(summary = "Sign in to Appointment with dev credentials")
+    @Operation(summary = "Sign in with your account credentials")
     @ApiResponse(responseCode = "200", description = "15-minute Bearer token", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Blank username or password",
             content = @Content(schema = @Schema(implementation = ApiError.class)))

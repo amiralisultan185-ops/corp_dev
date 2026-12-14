@@ -307,7 +307,7 @@
     byId('login-button').textContent = enabled ? 'Зарегистрироваться →' : 'Войти →';
     byId('account-mode').textContent = enabled ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
     byId('account-hint').textContent = enabled
-      ? 'Логин: 3–64 латинских символа, цифры, точка, дефис или подчёркивание. Пароль: от 8 символов. Роль — CLIENT.'
+      ? 'Логин: 3–64 буквы, цифры, точка, дефис или подчёркивание. Пароль: от 8 символов. Роль — CLIENT.'
       : registrationAllowed ? 'Новый аккаунт получает роль клиента.' : 'Используйте логин и пароль для защиты, выданные командой.';
     byId('password').autocomplete = enabled ? 'new-password' : 'current-password'; byId('password').value = '';
     byId('login-form').action = enabled ? '/api/v1/auth/register' : '/api/v1/auth/login'; byId('login-result').hidden = true;

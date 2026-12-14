@@ -1,8 +1,13 @@
 ## 2026-12-14 — Server readiness
 
+- Enabled public CLIENT registration in prod and database-backed login for new
+  accounts. BCrypt hashes persist in the existing registered_account table;
+  provisioned usernames cannot be replaced and requested elevated roles are ignored.
+  Verified registration, repeat login, booking, duplicate/reserved usernames and
+  invalid credentials in the full 127-test Maven suite.
 - Added environment-provisioned BCrypt production accounts for CLIENT, STAFF
-  and ADMIN; missing or invalid hashes stop startup. Classroom accounts and
-  registration remain dev-only. Fixed repeated production logins.
+  and ADMIN; missing or invalid hashes stop startup. Classroom accounts remain
+  dev-only. Fixed repeated production logins.
 - Hidden Actuator endpoints now return 404 for anonymous and signed-in callers.
 - Added a secret-generation helper and a CI-gated Render deployment job for main.
   Configured the private hook and public URL; verify and deploy passed on main

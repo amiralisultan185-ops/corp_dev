@@ -38,6 +38,7 @@ try {
     $info = Call-Api GET '/actuator/info' $null
     Require-Status $info 200 'Info'
     if ($info.Json.app.environment -ne 'prod') { throw 'Expected prod profile' }
+    if ($info.Json.app.'registration-enabled' -ne $true) { throw 'Public registration is not enabled' }
     Require-Status (Call-Api GET '/' $null) 200 'Frontend'
     $tokens = @{}
     foreach ($role in @('CLIENT','STAFF','ADMIN')) {

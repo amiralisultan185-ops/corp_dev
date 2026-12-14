@@ -9,14 +9,23 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import kz.study.appointment.persistence.RegisteredAccounts;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 class AuthenticationProfileTest {
     private static final String HASH = PasswordEncoderFactories.createDelegatingPasswordEncoder().encode("test-server-password");
     private final ApplicationContextRunner context = new ApplicationContextRunner()
             .withUserConfiguration(AuthenticationConfig.class, DevUsersConfig.class, ProdAuthConfig.class, JwtConfig.class)
+            .withBean(RegisteredAccounts.class, () -> {
+                RegisteredAccounts accounts = mock(RegisteredAccounts.class);
+                when(accounts.load(anyString())).thenThrow(new UsernameNotFoundException("unknown account"));
+                return accounts;
+            })
             .withPropertyValues("app.jwt.issuer=appointment", "spring.profiles.active=prod",
                     "app.jwt.secret=test-only-production-config-key-at-least-32-bytes");
 

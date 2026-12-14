@@ -34,7 +34,9 @@ Admin does not confirm requests or create requests for clients. Public
 registration always grants CLIENT. The dev-only accounts are `client` /
 `client-dev`, `employee` / `employee-dev`, and `admin` / `admin-dev`.
 The prod profile uses separate CLIENT, STAFF and ADMIN credentials configured
-through environment variables with BCrypt hashes. Public registration is dev-only.
+through environment variables with BCrypt hashes. Public registration is available
+in dev and prod and always creates a persisted CLIENT account. Provisioned
+account usernames cannot be registered or replaced through the public form.
 See [server setup and delivery](labs/lab-05/SERVER-RU.md).
 
 ## Core item
