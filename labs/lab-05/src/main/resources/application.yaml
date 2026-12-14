@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: Appointment
+  profiles:
+    default: dev
+  sql:
+    init:
+      mode: never
+  flyway:
+    default-schema: appointment_midterm
+    schemas: appointment_midterm
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: appointment_midterm
+  jackson:
+    deserialization:
+      fail-on-trailing-tokens: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    revision: ${RENDER_GIT_COMMIT:local}
+
+app:
+  jwt:
+    issuer: appointment
+
+logging:
+  pattern:
+    level: "%5p correlationId=%X{correlationId:-}"

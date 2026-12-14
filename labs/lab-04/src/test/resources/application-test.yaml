@@ -1,0 +1,11 @@
+spring:
+  flyway:
+    default-schema: appointment_lab4_test
+    schemas: appointment_lab4_test
+  jpa:
+    properties:
+      hibernate:
+        default_schema: appointment_lab4_test
+  datasource:
+    hikari:
+      connection-init-sql: SET search_path TO appointment_lab4_test

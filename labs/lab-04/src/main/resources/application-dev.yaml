@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${CSS_DEV_DB_URL:jdbc:postgresql://localhost:55432/css}
+    username: css
+    password: css
+
+app:
+  downstream:
+    base-url: http://localhost:9090
+    timeout: 2s

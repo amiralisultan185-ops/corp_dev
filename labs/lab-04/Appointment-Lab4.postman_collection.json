@@ -1,0 +1,526 @@
+{
+  "info": {
+    "name": "Appointment — Lab 4 REST checks",
+    "description": "Run in order against the local Lab 4 app. Create generates a fresh business key and stores the response UUID for subsequent requests. Inspect businessKey in the Create response to query PostgreSQL after the duplicate check.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "businessKey",
+      "value": ""
+    },
+    {
+      "key": "appointmentId",
+      "value": ""
+    },
+    {
+      "key": "missingId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Create appointment — 201",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('businessKey', 'APT-PM-' + pm.variables.replaceIn('{{$guid}}'));",
+              "pm.collectionVariables.unset('appointmentId');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Expected appointment fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('id', 'businessKey', 'status', 'title'); });",
+              "pm.test(\"Original appointment data\", function () { const body = pm.response.json(); pm.expect(body.businessKey).to.eql(pm.collectionVariables.get('businessKey')); pm.expect(body.status).to.eql('REQUESTED'); pm.expect(body.title).to.eql('First visit'); });",
+              "pm.test(\"UUID and Location\", function () { const id = pm.response.json().id; pm.expect(id).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i); pm.expect(pm.response.headers.get('Location')).to.eql('/api/v1/appointments/' + id); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('appointmentId', pm.response.json().id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"businessKey\": \"{{businessKey}}\",\n  \"title\": \"First visit\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 Read by UUID — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected appointment fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('id', 'businessKey', 'status', 'title'); });",
+              "pm.test(\"Original appointment data\", function () { const body = pm.response.json(); pm.expect(body.businessKey).to.eql(pm.collectionVariables.get('businessKey')); pm.expect(body.status).to.eql('REQUESTED'); pm.expect(body.title).to.eql('First visit'); });",
+              "pm.test(\"Same UUID\", function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('appointmentId')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments",
+            "{{appointmentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 Repeat same business key — 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Error JSON has exactly three fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'correlationId'); });",
+              "pm.test(\"Error code DUPLICATE\", function () { pm.expect(pm.response.json().code).to.eql('DUPLICATE'); });",
+              "pm.test(\"Error message\", function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });",
+              "pm.test(\"Correlation ID\", function () { pm.expect(pm.response.json().correlationId).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"businessKey\": \"{{businessKey}}\",\n  \"title\": \"Should not overwrite\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Read after duplicate — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected appointment fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('id', 'businessKey', 'status', 'title'); });",
+              "pm.test(\"Original appointment data\", function () { const body = pm.response.json(); pm.expect(body.businessKey).to.eql(pm.collectionVariables.get('businessKey')); pm.expect(body.status).to.eql('REQUESTED'); pm.expect(body.title).to.eql('First visit'); });",
+              "pm.test(\"Same UUID\", function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('appointmentId')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments",
+            "{{appointmentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 Blank title — 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Error JSON has exactly three fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'correlationId'); });",
+              "pm.test(\"Error code VALIDATION\", function () { pm.expect(pm.response.json().code).to.eql('VALIDATION'); });",
+              "pm.test(\"Error message\", function () { pm.expect(pm.response.json().message).to.eql(\"title must not be blank\"); });",
+              "pm.test(\"Correlation ID\", function () { pm.expect(pm.response.json().correlationId).to.eql('lab4-postman-validation'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-Id",
+            "value": "lab4-postman-validation"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"businessKey\": \"{{businessKey}}\",\n  \"title\": \"   \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06 Business key in UUID path — 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Error JSON has exactly three fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'correlationId'); });",
+              "pm.test(\"Error code VALIDATION\", function () { pm.expect(pm.response.json().code).to.eql('VALIDATION'); });",
+              "pm.test(\"Error message\", function () { pm.expect(pm.response.json().message).to.eql(\"id must be a UUID\"); });",
+              "pm.test(\"Correlation ID\", function () { pm.expect(pm.response.json().correlationId).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments/{{businessKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments",
+            "{{businessKey}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 Missing appointment — 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"Error JSON has exactly three fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'correlationId'); });",
+              "pm.test(\"Error code NOT_FOUND\", function () { pm.expect(pm.response.json().code).to.eql('NOT_FOUND'); });",
+              "pm.test(\"Error message\", function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });",
+              "pm.test(\"Correlation ID\", function () { pm.expect(pm.response.json().correlationId).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments/{{missingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments",
+            "{{missingId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 Malformed JSON — 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Error JSON has exactly three fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'correlationId'); });",
+              "pm.test(\"Error code VALIDATION\", function () { pm.expect(pm.response.json().code).to.eql('VALIDATION'); });",
+              "pm.test(\"Error message\", function () { pm.expect(pm.response.json().message).to.eql(\"body must be JSON\"); });",
+              "pm.test(\"Correlation ID\", function () { pm.expect(pm.response.json().correlationId).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 Unsupported content type — 415",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 415\", function () { pm.response.to.have.status(415); });",
+              "pm.test(\"Error JSON has exactly three fields\", function () { pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'correlationId'); });",
+              "pm.test(\"Error code UNSUPPORTED\", function () { pm.expect(pm.response.json().code).to.eql('UNSUPPORTED'); });",
+              "pm.test(\"Error message\", function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });",
+              "pm.test(\"Correlation ID\", function () { pm.expect(pm.response.json().correlationId).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "not JSON",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 Health — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Health is UP with no details\", function () { pm.expect(pm.response.json()).to.deep.eql({ status: 'UP' }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 App info — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Product name is Appointment\", function () { pm.expect(pm.response.json().app.name).to.eql('Appointment'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/info",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "info"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 Actuator env is hidden — 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/env",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "env"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 OpenAPI contract — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"POST documents 201, 400 and 409\", function () { pm.expect(pm.response.json().paths['/api/v1/appointments'].post.responses).to.include.all.keys('201', '400', '409'); });",
+              "pm.test(\"GET documents 200 and 404\", function () { pm.expect(pm.response.json().paths['/api/v1/appointments/{id}'].get.responses).to.include.all.keys('200', '404'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v3/api-docs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v3",
+            "api-docs"
+          ]
+        }
+      }
+    }
+  ]
+}
