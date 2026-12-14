@@ -3,7 +3,18 @@
 Один Docker web service и одна PostgreSQL 16 в Render, регион Frankfurt.
 База `qorgau-db` создана 14.12.2026; срок бесплатной базы — до 13.01.2027.
 Frontend и API обслуживаются одним Spring Boot процессом с профилем `prod`.
-Публичная ссылка и результат HTTP-проверки будут записаны после развёртывания.
+Публичный сайт: https://qorgau-marketplace.onrender.com/.
+API health: https://qorgau-marketplace.onrender.com/actuator/health.
+Jira: https://narxoz-team-qgaop9kr.atlassian.net/jira/software/projects/QORG/boards/3.
+
+14.12.2026, 15:52 Asia/Qyzylorda: Render deploy live, public health 200 UP,
+frontend/info/catalog 200; вход CLIENT/STAFF/ADMIN и повторный вход 200;
+все пять закрытых actuator endpoints 404 с токеном и без токена;
+создание 201, CLIENT/ADMIN на confirm 403 без изменения REQUESTED,
+STAFF confirm 200 CONFIRMED, сводка ADMIN 200. Ревизия:
+`b026beb1859224796e1c62db882b509190a4ba27`.
+GitHub verify для этой ревизии успешен:
+https://github.com/amiralisultan185-ops/corp_dev/actions/runs/49268640953.
 
 ## Переменные окружения
 
@@ -77,4 +88,6 @@ STAFF подтверждает 200 CONFIRMED; ADMIN читает сводку 20
 Изменения опубликованы в ветке `codex/qorgau-server-readiness`.
 [Draft pull request №1](https://github.com/amiralisultan185-ops/corp_dev/pull/1).
 Задачи с критериями приёмки: [CSV для Jira](jira/qorgau-import.csv),
-[порядок импорта](jira/IMPORT-RU.md). Создание доски и успешный CD ещё не подтверждены.
+[порядок импорта](jira/IMPORT-RU.md). Доска QORG создана пользователем;
+импорт выполняется вручную, потому что OAuth-подключение пока разрешает
+только прежний Jira-сайт. CD ещё требует GitHub secret и push в main.

@@ -7,6 +7,9 @@
 - Added a secret-generation helper and a CI-gated Render deployment job for main;
   the hook and public URL must be configured before claiming working CD.
 - Verified 124 tests with no failures or errors against an isolated PostgreSQL database.
+- Deployed one free Docker service and PostgreSQL 16 to Render. Public frontend,
+  health UP, production logins, role boundaries and hidden Actuator 404s verified
+  on revision b026beb at https://qorgau-marketplace.onrender.com.
 
 ## 2026-12-13 — Qorgau marketplace prototype
 
