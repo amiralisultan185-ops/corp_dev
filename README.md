@@ -11,6 +11,13 @@ existing Appointment application. People track consultation requests. This is
 one product, one Spring Boot process and one PostgreSQL database in this repository.
 The public storefront is at `/`; the sign-in view is at `/#login`.
 
+Public server: [Qorgau frontend](https://qorgau-marketplace.onrender.com/),
+[API health](https://qorgau-marketplace.onrender.com/actuator/health),
+[Swagger](https://qorgau-marketplace.onrender.com/swagger-ui.html).
+Frontend and API share this host. Render PostgreSQL was created on 2026-12-14.
+Public prod HTTP checks passed on 2026-12-14: health UP, all three role logins,
+CLIENT/ADMIN confirmation 403, STAFF confirmation 200, hidden Actuator paths 404.
+
 The 2026-12-13 prototype contains six services from four **fictional** companies,
 search, category/company/format filters, price sorting, service details and
 booking from a service card. Prices are demonstration values in KZT. There are
