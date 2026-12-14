@@ -49,11 +49,18 @@ Temurin 21, `mvn -B -ntp verify`. Задание deploy зависит от veri
 только при push в main. Оно использует GitHub secret RENDER_DEPLOY_HOOK и
 repository variable QORGAU_PUBLIC_URL. Hook не печатается в лог. Скрипт передаёт
 Render конкретный GITHUB_SHA и проверяет health UP и ту же ревизию в info.
-Auto-deploy в Render должен быть выключен. Первый запуск сервера выполняется
-вручную, пока workflow и его секрет не настроены; это ещё не подтверждённый CD.
+Auto-deploy в Render выключен. GitHub secret и публичный адрес настроены.
+Первый запуск сервера был ручным; следующий прошёл через полный CI/CD.
 
-Текущая основная ветка GitHub — master. Ветка main и её CD требуют отдельной
-настройки перед проверкой полного требования курса; историю не переписываем.
+Ветка main создана из опубликованного `4dd7ccd`; история не переписана,
+прежняя ветка master сохранена. 14.12.2026 оба задания verify и deploy прошли:
+https://github.com/amiralisultan185-ops/corp_dev/actions/runs/49270632334.
+verify завершился в 16:00:33, deploy — в 16:04:07 Asia/Qyzylorda.
+Render deploy `dep-dcfsom0473hc73dogg3g` имеет status live и trigger deploy_hook.
+Публичный health UP и info.revision совпали с полным SHA main
+`4dd7ccda95a06ba21cbbf4b018f20b630ad15a79`.
+Настройка branch в Render остаётся codex/qorgau-server-readiness; hook передаёт
+явный SHA из main, поэтому развёртывается проверенная main-ревизия.
 
 ## Что показать
 
@@ -90,4 +97,5 @@ STAFF подтверждает 200 CONFIRMED; ADMIN читает сводку 20
 Задачи с критериями приёмки: [CSV для Jira](jira/qorgau-import.csv),
 [порядок импорта](jira/IMPORT-RU.md). Доска QORG создана пользователем;
 импорт выполняется вручную, потому что OAuth-подключение пока разрешает
-только прежний Jira-сайт. CD ещё требует GitHub secret и push в main.
+только прежний Jira-сайт. Полный CD main подтверждён указанным успешным run;
+Jira story keys ещё нужно вписать в заголовок PR после ручного импорта.

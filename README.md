@@ -217,10 +217,12 @@ It uses the dev profile with `CSS_DEV_DB_URL` selecting the runner's local DB.
 A second job deploys only a verified push to `main`, using the private
 `RENDER_DEPLOY_HOOK` secret and `QORGAU_PUBLIC_URL` repository variable.
 It checks public health and the deployed commit. Render auto-deploy stays off.
-Until these settings and main are configured, this is prepared CD code rather
-than a completed deployment chain. See [server setup](labs/lab-05/SERVER-RU.md).
+The complete chain passed on 2026-12-14 for main commit `4dd7ccd`:
+[verify and deploy both green](https://github.com/amiralisultan185-ops/corp_dev/actions/runs/49270632334).
+Render recorded a live deployment triggered by deploy_hook; public health and
+info reported UP and the matching SHA. See [server setup](labs/lab-05/SERVER-RU.md).
 
-Green verify run: [Actions verify for Lab 6](https://github.com/amiralisultan185-ops/corp_dev/actions/runs/48600959001)
+Historical verify run: [Actions verify for Lab 6](https://github.com/amiralisultan185-ops/corp_dev/actions/runs/48600959001)
 at commit `0ac83ca0151a9f1c1ddd4312e707f98da5ecc180`. PostgreSQL 16,
 Temurin 21 and `mvn -B -ntp verify` completed successfully.
 

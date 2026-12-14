@@ -4,8 +4,9 @@
   and ADMIN; missing or invalid hashes stop startup. Classroom accounts and
   registration remain dev-only. Fixed repeated production logins.
 - Hidden Actuator endpoints now return 404 for anonymous and signed-in callers.
-- Added a secret-generation helper and a CI-gated Render deployment job for main;
-  the hook and public URL must be configured before claiming working CD.
+- Added a secret-generation helper and a CI-gated Render deployment job for main.
+  Configured the private hook and public URL; verify and deploy passed on main
+  revision 4dd7ccd (Actions run 49270632334), confirmed live by Render and public info.
 - Verified 124 tests with no failures or errors against an isolated PostgreSQL database.
 - Deployed one free Docker service and PostgreSQL 16 to Render. Public frontend,
   health UP, production logins, role boundaries and hidden Actuator 404s verified

@@ -19,4 +19,8 @@
 Пользователь выбрал ручной импорт CSV. После импорта задачу размещения сервера
 можно перевести в Done: публичный Qorgau проверен 14.12.2026 в 15:52
 (health UP, prod, все три роли, полный цикл заявки).
-CD не переводить в Done без успешного deploy job на main.
+Задачу CD также можно перевести в Done: verify и deploy на main успешно
+завершились 14.12.2026, Render deploy live, public health UP и SHA совпали:
+https://github.com/amiralisultan185-ops/corp_dev/actions/runs/49270632334.
+Задача связи Jira с PR остаётся In Progress до добавления настоящих story keys
+в заголовок https://github.com/amiralisultan185-ops/corp_dev/pull/1.
