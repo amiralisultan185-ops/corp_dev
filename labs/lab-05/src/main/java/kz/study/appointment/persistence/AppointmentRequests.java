@@ -26,14 +26,28 @@ public class AppointmentRequests {
         return jdbc.queryForObject("SELECT count(*) FROM " + schema
                 + ".appointment_request_owner WHERE appointment_id=? AND client_username=?", Integer.class, id.value(), client) == 1;
     }
+    public void attachService(AppointmentId id, String serviceId) {
+        jdbc.update("UPDATE " + schema + ".appointment SET legal_service_id=? WHERE id=?", serviceId, id.value());
+    }
+
+    public kz.study.appointment.handler.CatalogOverview overview(long services, long published) {
+        return jdbc.queryForObject("SELECT count(*) AS total, count(*) FILTER (WHERE status='REQUESTED') AS requested,"
+                + " count(*) FILTER (WHERE status='CONFIRMED') AS confirmed, count(*) FILTER (WHERE status='REJECTED') AS rejected"
+                + " FROM " + schema + ".appointment WHERE deleted_at IS NULL", (row, index) ->
+                new kz.study.appointment.handler.CatalogOverview(services, published, row.getLong("total"),
+                        row.getLong("requested"), row.getLong("confirmed"), row.getLong("rejected")));
+    }
     public List<AppointmentSummary> list(String client, boolean staff) {
-        String sql = "SELECT a.id, a.business_key, a.status, a.title, a.rejection_reason, o.client_username FROM " + schema
+        String sql = "SELECT a.id, a.business_key, a.status, a.title, a.rejection_reason, o.client_username, a.legal_service_id, c.name AS company_name FROM " + schema
                 + ".appointment a LEFT JOIN " + schema + ".appointment_request_owner o ON o.appointment_id=a.id"
+                + " LEFT JOIN " + schema + ".legal_service s ON s.id=a.legal_service_id"
+                + " LEFT JOIN " + schema + ".legal_company c ON c.id=s.company_id"
                 + " WHERE a.deleted_at IS NULL" + (staff ? "" : " AND o.client_username=?") + " ORDER BY a.created_at DESC, a.id";
         Object[] args = staff ? new Object[0] : new Object[]{client};
         return jdbc.query(sql, (row, index) -> new AppointmentSummary(row.getObject("id", UUID.class),
                 row.getString("business_key"), row.getString("status"), row.getString("title"),
-                row.getString("client_username"), row.getString("rejection_reason")), args);
+                row.getString("client_username"), row.getString("rejection_reason"),
+                row.getString("legal_service_id"), row.getString("company_name")), args);
     }
 
     public boolean active(AppointmentId id) {

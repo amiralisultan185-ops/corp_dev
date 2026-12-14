@@ -1,117 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153e38">
-  <title>Appointment · Sign in</title>
+  <meta name="description" content="Qorgau — учебный маркетплейс юридических услуг. Выберите компанию и отправьте заявку на консультацию.">
+  <title>Qorgau · Юридические услуги</title>
   <link rel="stylesheet" href="/auth.css">
+  <link rel="stylesheet" href="/marketplace.css">
   <script src="/auth.js" defer></script>
 </head>
 <body>
-  <div id="login-page" class="login-page">
-    <header class="login-header">
-      <a class="brand" href="/" aria-label="Appointment home"><span class="brand-mark">a<span>•</span></span>appointment<span class="brand-dot">.</span></a>
-      <span class="environment">LOCAL DEVELOPMENT</span>
+  <div id="catalog-page" class="market-page">
+    <header class="market-header market-container">
+      <a class="q-brand" href="/" data-route="/" aria-label="Qorgau — главная"><span class="q-mark" aria-hidden="true">q.</span><span>qorgau<small>юридические услуги</small></span></a>
+      <nav aria-label="Главная навигация"><a href="#catalog">Услуги</a><a href="#companies">Компании</a><a href="#how-it-works">Как это работает</a></nav>
+      <a id="catalog-account" class="button dark" href="/#login" data-route="/#login">Войти в кабинет <span aria-hidden="true">↗</span></a>
     </header>
-    <main class="login-layout">
-      <section class="login-story" aria-labelledby="welcome-heading">
-        <p class="eyebrow">THE APPOINTMENT DESK</p>
-        <h1 id="welcome-heading">Every visit starts <br>with a hello<span>.</span></h1>
-        <p class="login-intro">Sign in to your workspace. Register a visit, follow its progress, and give it the go-ahead.</p>
-        <div class="login-role"><span class="avatar">R</span><div><strong>CLIENT</strong><p>Create appointments and check their status.</p></div></div>
-        <div class="login-role"><span class="avatar senior">C</span><div><strong>STAFF</strong><p>Manage appointments and confirm requested visits.</p></div></div>
-        <div class="login-policy"><span aria-hidden="true">✓</span> A clear next step for every appointment.<small>REQUESTED → CONFIRMED → COMPLETED</small></div>
+    <main class="market-main">
+      <section class="hero market-container" aria-labelledby="hero-title">
+        <div class="hero-copy"><p class="market-eyebrow"><span class="small-dot"></span> ПРАВО НА ПОНЯТНЫЙ ВЫБОР</p><h1 id="hero-title">Ваш вопрос.<br>Нужный юрист.<br><em>Следующий шаг.</em></h1><p class="hero-intro">Найдите юридическую услугу, познакомьтесь с компанией и оставьте заявку. Всё начинается с одного обращения.</p><a href="#catalog" class="button dark hero-cta">Найти услугу <span aria-hidden="true">↗</span></a><div class="hero-footnote"><span aria-hidden="true">◇</span> Учебный проект · компании и цены вымышлены</div></div>
+        <div class="hero-visual" aria-hidden="true"><div class="visual-heading"><span>QORGAU / LEGAL CARE</span><span>01 — 06</span></div><svg class="scales" viewBox="0 0 440 350" fill="none"><circle cx="220" cy="156" r="134" stroke="#427167"/><circle cx="220" cy="156" r="103" stroke="#427167" stroke-dasharray="2 7"/><path d="M220 68v218M123 284h194M167 299h106" stroke="#e9dfbc" stroke-width="5" stroke-linecap="round"/><path d="m103 123 117-29 117 29" stroke="#e9dfbc" stroke-width="5" stroke-linecap="round"/><path d="m119 122-47 91h94l-47-91ZM322 122l-47 91h94l-47-91Z" stroke="#b7c5a1" stroke-width="2" stroke-linejoin="round"/><path d="M72 213c6 48 88 48 94 0M275 213c6 48 88 48 94 0" fill="#b7c5a1"/><circle cx="220" cy="92" r="12" fill="#e9dfbc"/><path d="M211 62v-9M232 65l6-7M201 67l-6-7" stroke="#b7c5a1" stroke-width="2" stroke-linecap="round"/></svg><div class="visual-note"><span class="note-symbol">✓</span><div>От выбора — к обращению<small>Услуга → заявка → подтверждение</small></div></div><span class="visual-caption">Ясность в каждом решении.</span></div>
       </section>
-      <section class="card login-card" aria-labelledby="login-heading">
-        <div class="card-heading"><span class="step">01</span><span class="eyebrow">WELCOME BACK</span></div>
-        <h2 id="login-heading">Sign in to Appointment.</h2>
-        <p class="muted">Your appointment workspace is one step away.</p>
-        <form id="login-form" action="/api/v1/auth/login" method="post" novalidate>
-          <label for="username">Username</label><input id="username" name="username" autocomplete="username" placeholder="Enter your username" required>
-          <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <button class="button primary full-width" type="submit" id="login-button">Sign in <span aria-hidden="true">→</span></button>
-        </form>
-        <button class="text-button" id="account-mode" type="button">New here? Create an account</button>
-        <p class="muted" id="account-hint">Use your own account, or create one with a username and password.</p>
-        <p id="login-feedback" class="inline-feedback" role="status">Sign in for 15 minutes of access to your workspace.</p>
-        <div id="login-result" class="login-result result-main" hidden aria-live="polite">
-          <div class="result-summary"><span class="http-status neutral" id="login-result-status"></span><strong id="login-result-title"></strong></div>
-          <p id="login-result-detail" class="muted"></p>
-          <pre id="login-result-json" hidden></pre>
-        </div>
-        <div class="dev-accounts" id="access-guide">
-          <div class="section-label">CLASSROOM ACCOUNTS <span>DEV ONLY</span></div>
-          <button class="account-option" type="button" data-account="client"><span class="avatar">R</span><span><strong>Client</strong><small><code>client</code> / <code>client-dev</code></small></span><span class="account-arrow" aria-hidden="true">↗</span></button>
-          <button class="account-option" type="button" data-account="employee"><span class="avatar senior">C</span><span><strong>Employee</strong><small><code>employee</code> / <code>employee-dev</code></small></span><span class="account-arrow" aria-hidden="true">↗</span></button>
-          <p class="account-note">Select an account to fill the form, then press Sign in.</p>
-        </div>
+      <div class="market-container"><div class="market-ribbon"><p><strong id="hero-service-count">—</strong> услуг в каталоге</p><p><strong id="hero-company-count">—</strong> юридические компании</p><p><strong>3</strong> роли в одном продукте</p><span>Выбор услуги связан с вашей заявкой <span aria-hidden="true">↘</span></span></div></div>
+      <section id="catalog" class="catalog-section market-container" aria-labelledby="catalog-heading">
+        <div class="section-heading"><div><p class="market-eyebrow">01 / КАТАЛОГ</p><h2 id="catalog-heading">С чего начнём?</h2><p>Выберите направление. Остальное разберём по шагам.</p></div><span class="outlined-label">ДЕМОНСТРАЦИОННАЯ ВИТРИНА</span></div>
+        <div class="catalog-toolbar"><div class="search-field"><span aria-hidden="true">⌕</span><label class="sr-only" for="service-search">Поиск услуги или компании</label><input id="service-search" type="search" placeholder="Услуга, вопрос или название компании…" autocomplete="off"></div><div><label class="sr-only" for="company-filter">Юридическая компания</label><select id="company-filter"><option value="all">Все компании</option></select></div><div><label class="sr-only" for="format-filter">Формат консультации</label><select id="format-filter"><option value="all">Любой формат</option><option value="ONLINE">Онлайн</option><option value="OFFICE">В офисе</option></select></div></div>
+        <div id="category-filters" class="category-filters" role="group" aria-label="Направление услуги"></div>
+        <div class="catalog-meta"><p id="catalog-count" role="status">Загружаем услуги…</p><label for="service-sort">Порядок: <select id="service-sort"><option value="recommended">Рекомендуемые</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option></select></label></div>
+        <div id="service-grid" class="service-grid" aria-busy="true"></div>
+        <div id="catalog-empty" class="catalog-empty" hidden><span aria-hidden="true">⌕</span><h3>Пока ничего не нашлось</h3><p>Попробуйте другой запрос или сбросьте фильтры.</p><button class="button secondary" type="button" id="reset-filters">Сбросить фильтры</button></div>
+        <div id="catalog-error" class="catalog-empty" hidden role="status"><h3>Каталог пока недоступен</h3><p>Проверьте подключение к приложению и попробуйте ещё раз.</p><button class="button secondary" type="button" id="retry-catalog">Повторить</button></div>
+        <p class="catalog-disclaimer">Цены приведены для демонстрации. Заявка — обращение в компанию; время встречи и окончательная стоимость согласуются отдельно.</p>
+        <p id="catalog-feedback" class="inline-feedback" role="status"></p>
       </section>
+      <section id="companies" class="companies-section market-container" aria-labelledby="companies-heading"><div class="section-heading"><div><p class="market-eyebrow">02 / КОМПАНИИ</p><h2 id="companies-heading">Разные практики.<br>Общий подход к ясности.</h2></div><p class="section-aside">Вымышленные компании помогают показать путь клиента без реальных клиентских дел.</p></div><div id="company-grid" class="company-grid"></div></section>
+      <section id="how-it-works" class="how-section market-container" aria-labelledby="how-heading"><div class="section-heading"><div><p class="market-eyebrow">03 / ПРОСТОЙ ПОРЯДОК ДЕЙСТВИЙ</p><h2 id="how-heading">От вопроса к решению.</h2></div></div><div class="steps-grid"><article><span>01</span><h3>Выберите услугу</h3><p>Сравните направления, компании, формат и условную стоимость.</p></article><article><span>02</span><h3>Оставьте заявку</h3><p>Войдите как клиент. Услуга и компания сразу появятся в вашей заявке.</p></article><article><span>03</span><h3>Получите ответ</h3><p>Менеджер подтвердит обращение или укажет причину отказа. Статус — в кабинете.</p></article></div></section>
+      <section class="demo-strip market-container"><span class="demo-symbol" aria-hidden="true">i</span><div><strong>Открытая витрина. Учебные данные.</strong><p>Здесь нет платежей, загрузки документов и внутренних данных юридических компаний. Не указывайте сведения реальных клиентов.</p></div><a href="/#login" data-route="/#login">Посмотреть кабинеты ↗</a></section>
     </main>
-    <footer class="login-footer"><span>Appointment · A little order. A better visit.</span><a href="/swagger-ui.html" target="_blank" rel="noopener">API reference ↗</a></footer>
+    <footer class="market-footer market-container"><a class="q-brand" href="/" data-route="/"><span class="q-mark" aria-hidden="true">q.</span><span>qorgau</span></a><p>Маркетплейс юридических услуг<br><span>Курсовой проект · на основе Appointment</span></p><span>CLIENT / STAFF / ADMIN</span></footer>
+  </div>
+
+  <div id="login-page" class="login-page" hidden>
+    <header class="login-header"><a class="q-brand" href="/" data-route="/"><span class="q-mark" aria-hidden="true">q.</span><span>qorgau<small>юридические услуги</small></span></a><a class="back-link" href="/" data-route="/">← Вернуться к услугам</a></header>
+    <main class="login-layout">
+      <section class="login-story" aria-labelledby="welcome-heading"><p class="market-eyebrow">ВАШ ЛИЧНЫЙ КАБИНЕТ</p><h1 id="welcome-heading">У каждого<br>своя роль.<br><em>И свой следующий шаг.</em></h1><p class="login-intro">Одна платформа для выбора услуги, обработки заявок и управления витриной.</p><div class="login-role"><span class="avatar">К</span><div><strong>CLIENT · Клиент</strong><p>Выбирает услуги и следит за своими заявками.</p></div></div><div class="login-role"><span class="avatar senior">М</span><div><strong>STAFF · Менеджер компании</strong><p>Рассматривает, подтверждает и отклоняет заявки.</p></div></div><div class="login-role"><span class="avatar admin-avatar">А</span><div><strong>ADMIN · Администратор</strong><p>Управляет публикацией услуг и видит сводку платформы.</p></div></div><p class="login-policy">Учебная версия. Все компании и цены вымышлены.</p><div id="pending-service" class="pending-service" hidden><span>ВЫ ВЫБРАЛИ</span><strong id="pending-service-title"></strong><p id="pending-service-company"></p></div></section>
+      <section class="card login-card" aria-labelledby="login-heading"><div class="card-heading"><span class="step">↗</span><span class="eyebrow">ДОБРО ПОЖАЛОВАТЬ</span></div><h2 id="login-heading">Войти в Qorgau</h2><p class="muted">Ваши заявки и услуги в одном месте.</p><form id="login-form" action="/api/v1/auth/login" method="post" novalidate><label for="username">Логин</label><input id="username" name="username" autocomplete="username" placeholder="Введите логин" required><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required><button class="button primary full-width" type="submit" id="login-button">Войти <span aria-hidden="true">→</span></button></form><button class="text-button" id="account-mode" type="button" hidden>Нет аккаунта? Зарегистрироваться</button><p class="muted" id="account-hint">Новый аккаунт получает роль клиента.</p><p id="login-feedback" class="inline-feedback" role="status">Сеанс длится 15 минут.</p><div id="login-result" class="login-result result-main" hidden aria-live="polite"><div class="result-summary"><span class="http-status neutral" id="login-result-status"></span><strong id="login-result-title"></strong></div><p id="login-result-detail" class="muted"></p><pre id="login-result-json" hidden></pre></div><details class="dev-accounts" id="access-guide" open hidden><summary class="section-label">УЧЕБНЫЕ АККАУНТЫ <span>DEV ONLY</span></summary><button class="account-option" type="button" data-account="client"><span class="avatar">К</span><span><strong>Клиент</strong><small><code>client</code> / <code>client-dev</code></small></span><span class="account-arrow" aria-hidden="true">↗</span></button><button class="account-option" type="button" data-account="employee"><span class="avatar senior">М</span><span><strong>Менеджер компании</strong><small><code>employee</code> / <code>employee-dev</code></small></span><span class="account-arrow" aria-hidden="true">↗</span></button><button class="account-option" type="button" data-account="admin"><span class="avatar admin-avatar">А</span><span><strong>Администратор</strong><small><code>admin</code> / <code>admin-dev</code></small></span><span class="account-arrow" aria-hidden="true">↗</span></button><p class="account-note">Нажмите на аккаунт, затем «Войти». Аккаунты работают в профиле dev.</p></details></section>
+    </main><footer class="login-footer"><span>Qorgau · Юридические услуги, понятный порядок.</span><a href="/swagger-ui.html" target="_blank" rel="noopener">Документация API ↗</a></footer>
   </div>
 
   <div id="appointments-page" class="work-page" hidden>
-    <aside class="sidebar">
-      <a class="brand" href="/appointments" data-route="/appointments" aria-label="Appointment workspace"><span class="brand-mark">a<span>•</span></span>appointment<span class="brand-dot">.</span></a>
-      <p class="nav-label">YOUR WORKSPACE</p>
-      <a class="nav-link active" href="/appointments" data-route="/appointments"><span aria-hidden="true">▦</span> Appointments <span class="nav-arrow">↗</span></a>
-      <a class="nav-link" href="#role-guide"><span aria-hidden="true">◎</span> Role guide</a>
-      <a class="nav-link" href="/swagger-ui.html" target="_blank" rel="noopener"><span aria-hidden="true">↗</span> API reference</a>
-      <div class="sidebar-note"><span class="small-dot"></span> A little order. A better visit.<p>Request. Confirm. Follow through.</p></div>
-      <div class="sidebar-footer"><span class="dev-indicator"></span> Development workspace <small>CSS-3008 · Lab 05</small></div>
-    </aside>
-    <main id="workspace">
-      <header class="topbar"><div>WORKSPACE <span>/</span> APPOINTMENTS</div><span class="environment">LOCAL DEVELOPMENT</span></header>
-      <section class="page-heading">
-        <div><p class="eyebrow">YOUR APPOINTMENT WORKSPACE</p><h1>Every visit, in order<span>.</span></h1><p class="intro">Register appointments, check their progress, and confirm the next step.</p></div>
-        <div class="heading-art" aria-hidden="true"><span>✓</span><i></i><b>01</b></div>
-      </section>
-      <div class="session-strip" aria-live="polite">
-        <span class="session-icon" aria-hidden="true">◎</span>
-        <div><strong id="session-name"></strong><span id="session-role"></span></div>
-        <span class="session-time" id="session-time"></span>
-        <button type="button" class="text-button" id="logout">Log out <span aria-hidden="true">↗</span></button>
+    <aside class="sidebar"><a class="q-brand" href="/" data-route="/"><span class="q-mark" aria-hidden="true">q.</span><span class="sidebar-brand-text">qorgau<small>юридические услуги</small></span></a><p class="nav-label">ЛИЧНЫЙ КАБИНЕТ</p><a class="nav-link" id="bookings-nav" href="/appointments" data-route="/appointments"><span aria-hidden="true">▦</span> <span id="bookings-nav-label">Мои заявки</span></a><a class="nav-link" id="admin-nav" href="/admin" data-route="/admin" data-admin-only hidden><span aria-hidden="true">◇</span> Администрирование</a><a class="nav-link" href="/" data-route="/"><span aria-hidden="true">↗</span> Каталог услуг</a><a class="nav-link" href="#role-guide"><span aria-hidden="true">◎</span> Роли и доступ</a><div class="sidebar-note"><span class="small-dot"></span> От вопроса — к действию.<p>Выбрать. Обратиться. Получить ответ.</p></div><div class="sidebar-footer"><span class="dev-indicator"></span> Учебная платформа<small>Appointment → Qorgau</small></div></aside>
+    <main id="workspace"><header class="topbar"><div>QORGAU <span>/</span> <span id="workspace-label">ЛИЧНЫЙ КАБИНЕТ</span></div><span class="environment">УЧЕБНАЯ ВЕРСИЯ</span></header><section class="page-heading"><div><p class="eyebrow" id="workspace-eyebrow">ВАШИ ОБРАЩЕНИЯ</p><h1 id="workspace-heading">Всё начинается с заявки.</h1><p class="intro" id="workspace-intro">Выберите услугу и следите за ответом компании.</p></div></section><div class="session-strip" aria-live="polite"><span class="session-icon" aria-hidden="true">◎</span><div><strong id="session-name"></strong><span id="session-role"></span></div><span class="session-time" id="session-time"></span><button type="button" class="text-button" id="logout">Выйти ↗</button></div><p id="workspace-feedback" class="workspace-feedback" role="status"></p>
+      <div id="admin-content" hidden>
+        <section class="admin-stats" aria-label="Сводка платформы"><article><span>УСЛУГ ОПУБЛИКОВАНО</span><strong id="stat-published">—</strong><small id="stat-services">из — в каталоге</small></article><article><span>ВСЕГО ЗАЯВОК</span><strong id="stat-appointments">—</strong><small>активные обращения</small></article><article><span>ЖДУТ ОТВЕТА</span><strong id="stat-requested">—</strong><small>статус REQUESTED</small></article><article><span>ПОДТВЕРЖДЕНО</span><strong id="stat-confirmed">—</strong><small id="stat-rejected">отклонено: —</small></article></section>
+        <section class="card admin-catalog" aria-labelledby="admin-catalog-heading"><div class="activity-header"><div><p class="eyebrow">УПРАВЛЕНИЕ ВИТРИНОЙ</p><h2 id="admin-catalog-heading">Публикация услуг</h2></div><button class="button secondary" id="refresh-admin" type="button">Обновить</button></div><p class="muted">Скрытая услуга исчезает из публичного каталога. Ранее созданные заявки сохраняются.</p><div id="admin-services" class="admin-services" aria-live="polite"></div><p class="field-hint">Изменения сохраняются в базе данных и видны после перезапуска приложения.</p></section>
       </div>
-      <section class="card request-list" aria-labelledby="requests-heading">
-        <div class="activity-header"><div><p class="eyebrow">APPOINTMENT REQUESTS</p><h2 id="requests-heading">My appointments</h2></div><button class="button secondary" id="refresh-appointments" type="button">Refresh</button></div>
-        <p id="requests-hint" class="muted">Your requests and their current status.</p>
-        <div id="request-items" class="request-items" aria-live="polite"></div>
-      </section>
-      <div class="workspace-grid">
-        <section class="card appointment-card" aria-labelledby="appointment-heading">
-          <div class="card-heading"><span class="step">01</span><span class="eyebrow">YOUR APPOINTMENT</span><span class="status-pill" id="appointment-status">NO RECORD SELECTED</span></div>
-          <h2 id="appointment-heading">Start with a request.</h2>
-          <p class="muted">Clients send requests. Employees review and accept them.</p>
-          <form id="create-form" action="/api/v1/appointments" method="post" novalidate>
-            <div class="form-row"><div><label for="business-key">Business key</label><input id="business-key" name="businessKey" placeholder="APT-…" required></div><div><label for="title">Visit title</label><input id="title" name="title" value="First visit" maxlength="120" required></div></div>
-            <button class="button dark" type="submit" id="create-button">Create appointment <span aria-hidden="true">+</span></button>
-          </form>
-          <div class="read-row"><div><label for="appointment-id">Appointment UUID</label><input id="appointment-id" name="id" placeholder="Create a record or paste a UUID"></div><button class="button secondary" id="read-button" type="button">Read <span aria-hidden="true">↗</span></button></div>
-          <p class="field-hint" id="record-hint">Your selected record stays here when you switch accounts.</p>
-          <button class="button secondary" id="delete-button" type="button" data-client-only>Delete my request</button>
-        </section>
-        <div class="work-column">
-          <section class="confirm-card" data-staff-only aria-labelledby="confirm-heading">
-            <div class="confirm-symbol" aria-hidden="true">✓</div>
-            <div class="confirm-copy"><div class="eyebrow">02 · STAFF ACTION</div><h2 id="confirm-heading">Give it the go-ahead.</h2><p>Confirm a requested appointment.<br><strong>REQUESTED <span aria-hidden="true">→</span> CONFIRMED</strong></p></div>
-            <button class="button primary" type="button" id="confirm-button">Accept appointment <span aria-hidden="true">→</span></button>
-            <div class="reject-controls"><label for="rejection-reason">Reason for rejection</label><textarea id="rejection-reason" maxlength="500" rows="3" placeholder="Explain why this request cannot be accepted"></textarea><button class="button secondary" type="button" id="reject-button">Reject appointment</button></div>
-            <p id="transition-feedback" class="transition-feedback" role="status">Select an incoming request, then accept the appointment.</p>
-          </section>
-          <section id="role-guide" class="card role-guide" aria-labelledby="role-heading">
-            <p class="eyebrow">WHO CAN DO WHAT</p><h2 id="role-heading">The right role. The right action.</h2>
-            <p><strong>CLIENT</strong><br>Send a request and track your own appointments.</p>
-            <p><strong>STAFF</strong><br>Review incoming requests and accept appointments.</p>
-          </section>
+      <div id="appointments-content">
+        <section class="card request-list" aria-labelledby="requests-heading"><div class="activity-header"><div><p class="eyebrow">ОБРАЩЕНИЯ В КОМПАНИИ</p><h2 id="requests-heading">Мои заявки</h2></div><button class="button secondary" id="refresh-appointments" type="button">Обновить</button></div><p id="requests-hint" class="muted">Ваши обращения и ответы компаний.</p><div id="request-items" class="request-items" aria-live="polite"></div></section>
+        <div class="workspace-grid"><section class="card appointment-card" aria-labelledby="appointment-heading"><div class="card-heading"><span class="step">01</span><span class="eyebrow">ЗАЯВКА НА УСЛУГУ</span><span class="status-pill" id="appointment-status">НЕ ВЫБРАНА</span></div><h2 id="appointment-heading">Оставить заявку</h2><form id="create-form" action="/api/v1/appointments" method="post" novalidate><label for="booking-service">Юридическая услуга</label><select id="booking-service" required><option value="">Выберите услугу из каталога</option></select><div id="booking-summary" class="booking-summary" hidden><strong id="booking-company"></strong><p id="booking-description"></p><span id="booking-price"></span></div><input id="business-key" name="businessKey" type="hidden"><input id="title" name="title" type="hidden"><p class="field-hint">Менеджер рассмотрит обращение. Время встречи согласуется отдельно.</p><button class="button dark" type="submit" id="create-button">Отправить заявку <span aria-hidden="true">↗</span></button><a class="text-button catalog-return" href="/" data-route="/">Вернуться к выбору услуг</a></form><p class="field-hint" id="record-hint">Выберите заявку из списка, чтобы посмотреть её статус.</p><button class="button secondary" id="delete-button" type="button" data-client-only>Удалить мою заявку</button><details class="record-details"><summary>Найти заявку по номеру UUID</summary><div class="read-row"><div><label for="appointment-id">UUID заявки</label><input id="appointment-id" name="id" placeholder="Вставьте UUID заявки"></div><button class="button secondary" id="read-button" type="button">Найти ↗</button></div></details></section>
+          <div class="work-column"><section class="confirm-card" data-staff-only hidden aria-labelledby="confirm-heading"><div class="confirm-symbol" aria-hidden="true">✓</div><div class="confirm-copy"><div class="eyebrow">02 / РЕШЕНИЕ КОМПАНИИ</div><h2 id="confirm-heading">Ответьте на обращение.</h2><p>Выберите входящую заявку и подтвердите её или объясните причину отказа.</p></div><button class="button primary" type="button" id="confirm-button">Подтвердить заявку →</button><div class="reject-controls"><label for="rejection-reason">Причина отказа</label><textarea id="rejection-reason" maxlength="500" rows="3" placeholder="Объясните клиенту причину"></textarea><button class="button secondary" type="button" id="reject-button">Отклонить заявку</button></div><p id="transition-feedback" class="transition-feedback" role="status">Сначала выберите заявку из очереди.</p></section><section class="card role-guide" id="role-guide" aria-labelledby="role-heading"><p class="eyebrow">РОЛИ И ДОСТУП</p><h2 id="role-heading">Своя зона ответственности.</h2><p><strong>CLIENT · Клиент</strong><br>Выбирает услуги. Создаёт, читает и удаляет собственные заявки.</p><p><strong>STAFF · Менеджер</strong><br>Видит очередь обращений. Подтверждает или отклоняет заявки.</p><p><strong>ADMIN · Администратор</strong><br>Публикует и скрывает услуги. Видит все заявки и сводку платформы.</p></section></div>
         </div>
       </div>
-      <section class="card activity-card" aria-labelledby="activity-heading">
-        <div class="activity-header"><div><span class="eyebrow">THE PAPER TRAIL</span><h2 id="activity-heading">See what happened.</h2></div><span class="activity-caption">HTTP status · response · correlation ID</span></div>
-        <div class="result-layout"><div class="result-main" aria-live="polite"><div class="result-summary"><span class="http-status neutral" id="result-status">READY</span><strong id="result-title">Your next action appears here.</strong></div><p id="result-detail" class="muted">Create a request, then try confirming it with each role.</p><pre id="result-json" hidden></pre></div><ol id="activity-log" class="activity-log" aria-label="Recent requests"><li class="empty-activity">A clean slate.<br><span>Your recent requests will appear here.</span></li></ol></div>
-      </section>
-      <footer class="page-footer"><span>Appointment <span aria-hidden="true">/</span> Built around the next step.</span><span>CLIENT & STAFF</span></footer>
+      <details class="technical-panel"><summary>Для защиты: запросы и проверка доступа</summary><section class="card activity-card" aria-labelledby="activity-heading"><div class="activity-header"><div><span class="eyebrow">API / ДИАГНОСТИКА</span><h2 id="activity-heading">Результат действия</h2></div><button id="check-permission-button" class="button secondary" type="button" data-client-only>Проверить запрет подтверждения</button></div><p class="field-hint" data-client-only>Клиент получит 403 FORBIDDEN. Статус выбранной заявки не изменится.</p><div class="result-layout"><div class="result-main" aria-live="polite"><div class="result-summary"><span class="http-status neutral" id="result-status">ГОТОВО</span><strong id="result-title">Здесь появится результат запроса.</strong></div><p id="result-detail" class="muted">Выберите услугу и отправьте заявку.</p><pre id="result-json" hidden></pre></div><ol id="activity-log" class="activity-log" aria-label="Последние запросы"><li class="empty-activity">Запросов пока нет.</li></ol></div></section></details><footer class="page-footer"><span>Qorgau / Учебный маркетплейс юридических услуг</span><span>CLIENT · STAFF · ADMIN</span></footer>
     </main>
   </div>
+  <dialog id="service-dialog" class="service-dialog" aria-labelledby="service-dialog-title"><button class="dialog-close" type="button" id="close-service-dialog" aria-label="Закрыть описание услуги">×</button><p class="market-eyebrow" id="service-dialog-category"></p><h2 id="service-dialog-title"></h2><p id="service-dialog-company" class="dialog-company"></p><p id="service-dialog-description"></p><h3>Что входит</h3><ul id="service-dialog-includes"></ul><div class="dialog-facts"><span id="service-dialog-format"></span><span id="service-dialog-duration"></span></div><strong id="service-dialog-price" class="dialog-price"></strong><p class="field-hint">Учебная цена. Это заявка на обращение; детали согласуются отдельно. Документы загружать не нужно.</p><button class="button dark full-width" type="button" id="dialog-book-button">Оставить заявку ↗</button></dialog>
 </body>
 </html>

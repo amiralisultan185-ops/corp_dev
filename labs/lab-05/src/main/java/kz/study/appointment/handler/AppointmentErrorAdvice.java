@@ -47,8 +47,8 @@ public class AppointmentErrorAdvice extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(error, null, HttpHeaders.EMPTY, HttpStatus.CONFLICT, request);
     }
 
-    @ExceptionHandler(AppointmentNotFound.class)
-    ResponseEntity<Object> notFound(AppointmentNotFound error, WebRequest request) {
+    @ExceptionHandler({AppointmentNotFound.class, kz.study.appointment.domain.LegalServiceNotFound.class})
+    ResponseEntity<Object> notFound(RuntimeException error, WebRequest request) {
         return handleExceptionInternal(error, null, HttpHeaders.EMPTY, HttpStatus.NOT_FOUND, request);
     }
 
@@ -85,6 +85,7 @@ public class AppointmentErrorAdvice extends ResponseEntityExceptionHandler {
             case HttpMediaTypeNotSupportedException ignored -> new ApiError(
                     "UNSUPPORTED", "Content-Type must be application/json", correlationId);
             case AppointmentNotFound missing -> new ApiError("NOT_FOUND", missing.getMessage(), correlationId);
+            case kz.study.appointment.domain.LegalServiceNotFound missing -> new ApiError("NOT_FOUND", missing.getMessage(), correlationId);
             case DuplicateAppointment ignored -> new ApiError(
                     "DUPLICATE", "appointment business key already exists", correlationId);
             default -> {

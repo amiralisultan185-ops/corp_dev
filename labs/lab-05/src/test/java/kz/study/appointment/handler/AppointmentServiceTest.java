@@ -21,7 +21,7 @@ class AppointmentServiceTest {
                 new CompletedAppointmentCannotMoveRule(),
                 new AppointmentTransitionRule(new AppointmentPolicy()));
         service = new AppointmentService(rules, notifier, appointments,
-                mock(kz.study.appointment.persistence.AppointmentRequests.class));
+                mock(kz.study.appointment.persistence.AppointmentRequests.class), mock(LegalCatalog.class));
     }
 
     @Test

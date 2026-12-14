@@ -1,6 +1,8 @@
 param(
-    [ValidateSet('run', 'verify')]
+    [ValidateSet('run', 'verify', 'prepare-prod')]
     [string]$Task = 'run',
+    [ValidateRange(1, 65535)]
+    [int]$Port = 8080,
     [string]$JavaHome = $env:JAVA_HOME,
     [string]$MavenHome = $env:MAVEN_HOME
 )
@@ -52,7 +54,7 @@ $mavenCandidates += @($ideaDirectories | ForEach-Object {
 $maven = $mavenCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $maven) { throw 'Maven is required. Pass -MavenHome <Maven directory>.' }
 
-if (-not $env:CSS_DEV_DB_URL) {
+if ($Task -ne 'prepare-prod' -and -not $env:CSS_DEV_DB_URL) {
     # Reuse the existing coursework cluster and css database.
     & (Join-Path $repository 'labs\lab-03\tools\start-local-postgres.ps1')
 }
@@ -64,7 +66,13 @@ try {
     Push-Location -LiteralPath $labDirectory
     try {
         if ($Task -eq 'verify') { & $maven -q verify }
-        else { & $maven spring-boot:run '-Dspring-boot.run.profiles=dev' }
+        elseif ($Task -eq 'prepare-prod') {
+            & $maven -q dependency:build-classpath '-Dmdep.outputFile=target/server-runtime-classpath.txt'
+            if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the server credentials tool classpath' }
+            $serverClassPath = (Get-Content -LiteralPath (Join-Path $labDirectory 'target\server-runtime-classpath.txt') -Raw).Trim()
+            & (Join-Path $jdk 'bin\java.exe') --class-path $serverClassPath (Join-Path $PSScriptRoot 'PrepareServerSecrets.java') (Join-Path $repository '.env.render.local')
+        }
+        else { & $maven spring-boot:run '-Dspring-boot.run.profiles=dev' "-Dspring-boot.run.arguments=--server.port=$Port --server.address=127.0.0.1" }
         if ($LASTEXITCODE -ne 0) { throw "Maven failed with exit code $LASTEXITCODE" }
     } finally { Pop-Location }
 } finally { $env:JAVA_HOME = $previousJavaHome }

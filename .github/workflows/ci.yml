@@ -30,3 +30,18 @@ jobs:
           java-version: "21"
           cache: maven
       - run: mvn -B -ntp verify
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: qorgau-production
+      cancel-in-progress: false
+    env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      QORGAU_PUBLIC_URL: ${{ vars.QORGAU_PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy verified revision and check the public server
+        run: python3 tools/deploy-render.py

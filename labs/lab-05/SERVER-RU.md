@@ -1,0 +1,63 @@
+# Qorgau: сервер и подготовка защиты
+
+Один Docker web service и одна PostgreSQL 16 в Render, регион Frankfurt.
+База `qorgau-db` создана 14.12.2026; срок бесплатной базы — до 13.01.2027.
+Frontend и API обслуживаются одним Spring Boot процессом с профилем `prod`.
+Публичная ссылка и результат HTTP-проверки будут записаны после развёртывания.
+
+## Переменные окружения
+
+| Имя | Назначение |
+| --- | --- |
+| SPRING_PROFILES_ACTIVE | prod |
+| CSS_DB_URL | jdbc:postgresql://INTERNAL_HOST:5432/DATABASE, без пароля |
+| CSS_DB_USER | Имя пользователя облачной базы |
+| CSS_DB_PASSWORD | Пароль облачной базы |
+| CSS_JWT_SECRET | Случайный секрет не короче 32 символов |
+| APP_DOWNSTREAM_BASEURL | Адрес получателя уведомлений |
+| QORGAU_CLIENT_USERNAME | defense-client |
+| QORGAU_CLIENT_PASSWORD_HASH | BCrypt с префиксом {bcrypt} |
+| QORGAU_STAFF_USERNAME | defense-staff |
+| QORGAU_STAFF_PASSWORD_HASH | BCrypt с префиксом {bcrypt} |
+| QORGAU_ADMIN_USERNAME | defense-admin |
+| QORGAU_ADMIN_PASSWORD_HASH | BCrypt с префиксом {bcrypt} |
+
+Render сам задаёт PORT и RENDER_GIT_COMMIT. Пароль базы не является `css`.
+Учебные client/client-dev, employee/employee-dev, admin/admin-dev в prod не работают.
+Регистрация в prod отключена; роли задаются на сервере, не в JSON запроса.
+
+`tools/run.ps1 -Task prepare-prod` генерирует уникальные пароли, их BCrypt-хеши
+и JWT-секрет в игнорируемом `.env.render.local` в корне репозитория. Файл не
+попадает в Git и Docker context. Сырые пароли нужны только оператору для входа;
+в Render передаются имена, хеши и JWT-секрет. Повторный запуск файл не перезаписывает.
+
+## CI и CD
+
+`.github/workflows/ci.yml`: verify на каждом push и PR, PostgreSQL 16,
+Temurin 21, `mvn -B -ntp verify`. Задание deploy зависит от verify и запускается
+только при push в main. Оно использует GitHub secret RENDER_DEPLOY_HOOK и
+repository variable QORGAU_PUBLIC_URL. Hook не печатается в лог. Скрипт передаёт
+Render конкретный GITHUB_SHA и проверяет health UP и ту же ревизию в info.
+Auto-deploy в Render должен быть выключен. Первый запуск сервера выполняется
+вручную, пока workflow и его секрет не настроены; это ещё не подтверждённый CD.
+
+Текущая основная ветка GitHub — master. Ветка main и её CD требуют отдельной
+настройки перед проверкой полного требования курса; историю не переписываем.
+
+## Что показать
+
+1. Открыть публичную главную страницу и `/actuator/health`: 200, UP.
+2. `/actuator/env`, `/actuator/beans`, `/actuator/heapdump`, `/actuator/shutdown`,
+   `/actuator/metrics`: 404 без токена и после входа.
+3. Войти как defense-client, выбрать услугу и создать заявку: 201.
+4. Вызов подтверждения под CLIENT: 403; заявка остаётся REQUESTED.
+5. Войти как defense-staff и подтвердить: 200, CONFIRMED.
+6. Войти как defense-admin: сводка и управление публикацией; подтверждение запрещено.
+
+При отсутствии отдельного получателя уведомлений используется адрес localhost:9090;
+после commit будет одна неудачная попытка уведомления. Подтверждение сохраняется,
+его HTTP-ответ остаётся успешным. Доставку уведомления в этом случае не заявляем.
+
+14.12.2026: локально прошли 124 теста без ошибок, включая production login,
+повторный вход, три роли и закрытые Actuator endpoints. Это результат локальной
+проверки; публичная работоспособность проверяется отдельно после запуска.

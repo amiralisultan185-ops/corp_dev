@@ -37,16 +37,18 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/info").permitAll()
                         // These endpoints are not exposed; let MVC return 404 for everyone.
-                        .requestMatchers(HttpMethod.GET, "/actuator/metrics", "/actuator/env", "/actuator/heapdump").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/appointments", "/index.html", "/auth.css", "/auth.js").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/metrics", "/actuator/env", "/actuator/heapdump", "/actuator/beans", "/actuator/shutdown").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/appointments", "/admin", "/index.html", "/auth.css", "/marketplace.css", "/auth.js").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/catalog").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // The narrow locked rule MUST precede the general API rule.
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments/*/confirm").hasRole("STAFF")
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments/*/reject").hasRole("STAFF")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/appointments/*").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments").hasRole("CLIENT")
-                        .requestMatchers("/api/v1/**").hasAnyRole("CLIENT", "STAFF")
-                        .requestMatchers(HttpMethod.GET, "/api/me").hasAnyRole("CLIENT", "STAFF")
+                        .requestMatchers("/api/v1/**").hasAnyRole("CLIENT", "STAFF", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/me").hasAnyRole("CLIENT", "STAFF", "ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(errors).accessDeniedHandler(errors))

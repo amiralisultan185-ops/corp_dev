@@ -21,7 +21,9 @@ public class DevUsersConfig {
                 User.withUsername("client").password(encoder.encode("client-dev"))
                         .roles("CLIENT").build(),
                 User.withUsername("employee").password(encoder.encode("employee-dev"))
-                        .roles("STAFF").build());
+                        .roles("STAFF").build(),
+                User.withUsername("admin").password(encoder.encode("admin-dev"))
+                        .roles("ADMIN").build());
     }
 
     @Bean

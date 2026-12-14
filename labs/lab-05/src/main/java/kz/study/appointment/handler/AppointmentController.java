@@ -51,8 +51,11 @@ public class AppointmentController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AppointmentResponse> create(@Valid @RequestBody CreateAppointmentRequest request,
                                                       Authentication authentication) {
-        AppointmentResponse response = AppointmentResponse.from(
-                service.request(AppointmentId.newId(), request.businessKey(), request.title(), authentication.getName()));
+        var id = AppointmentId.newId();
+        var appointment = request.serviceId() == null
+                ? service.request(id, request.businessKey(), request.title(), authentication.getName())
+                : service.requestLegalService(id, request.businessKey(), request.serviceId(), authentication.getName());
+        AppointmentResponse response = AppointmentResponse.from(appointment);
         var location = UriComponentsBuilder.fromPath(PATH + ITEM_PATH).buildAndExpand(response.id()).toUri();
         return ResponseEntity.created(location).body(response);
     }
@@ -84,7 +87,8 @@ public class AppointmentController {
     }
 
     private boolean staff(Authentication authentication) {
-        return authentication.getAuthorities().stream().anyMatch(role -> role.getAuthority().equals("ROLE_STAFF"));
+        return authentication.getAuthorities().stream().anyMatch(role ->
+                role.getAuthority().equals("ROLE_STAFF") || role.getAuthority().equals("ROLE_ADMIN"));
     }
 
     @Operation(summary = "Reject a requested appointment with a reason (STAFF only)")

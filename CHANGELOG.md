@@ -1,4 +1,32 @@
-## Rating 2
+## 2026-12-14 — Server readiness
+
+- Added environment-provisioned BCrypt production accounts for CLIENT, STAFF
+  and ADMIN; missing or invalid hashes stop startup. Classroom accounts and
+  registration remain dev-only. Fixed repeated production logins.
+- Hidden Actuator endpoints now return 404 for anonymous and signed-in callers.
+- Added a secret-generation helper and a CI-gated Render deployment job for main;
+  the hook and public URL must be configured before claiming working CD.
+- Verified 124 tests with no failures or errors against an isolated PostgreSQL database.
+
+## 2026-12-13 — Qorgau marketplace prototype
+
+- Added a public legal-services storefront with six services, four fictional
+  companies, search, category/company/format filters, sorting and detail cards.
+- Connected service selection to the existing persisted consultation requests.
+  Server-owned catalog names replace submitted titles for catalog bookings.
+- Added an explicit ADMIN role and a separate cabinet with platform counters
+  and persisted service publication controls. STAFF handles request decisions;
+  CLIENT creates and follows their own requests.
+- Added Flyway V5 for the fictional catalog and the appointment/service link;
+  earlier migrations are unchanged. Hidden services reject new bookings and
+  preserve existing requests.
+- Verified with 112 passing Maven tests, including 9 new marketplace checks,
+  plus browser checks of booking, role boundaries, publication and narrow layouts.
+- This user-requested expansion follows the earlier Rating 2 freeze and exceeds
+  the original two-role/no-new-features course scope. No real company/client
+  data, document uploads, payments or production identity store were added.
+
+## Rating 2 — historical 2026-12-10 snapshot
 - REST: appointment POST and GET, 201, 400, 404, 409
 - Security: BCrypt login, CLIENT and STAFF, JWT, 401 and 403
 - Config: dev and prod, health and info, required production secrets

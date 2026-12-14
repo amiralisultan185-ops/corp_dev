@@ -29,13 +29,27 @@ public class AppointmentService {
     private final AppointmentNotifier notifier;
     private final AppointmentRepository appointments;
     private final AppointmentRequests requests;
+    private final kz.study.appointment.domain.LegalCatalog catalog;
 
     public AppointmentService(AppointmentRule rules, AppointmentNotifier notifier,
-                              AppointmentRepository appointments, AppointmentRequests requests) {
+                              AppointmentRepository appointments, AppointmentRequests requests,
+                              kz.study.appointment.domain.LegalCatalog catalog) {
         this.rules = rules;
         this.notifier = notifier;
         this.appointments = appointments;
         this.requests = requests;
+        this.catalog = catalog;
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('CLIENT')")
+    public Appointment requestLegalService(AppointmentId id, String businessKey, String serviceId, String client) {
+        var service = catalog.findPublished(serviceId)
+                .orElseThrow(kz.study.appointment.domain.LegalServiceNotFound::new);
+        Appointment appointment = register(id, businessKey, service.appointmentTitle());
+        requests.assign(id, client);
+        requests.attachService(id, service.id());
+        return appointment;
     }
 
     @Transactional

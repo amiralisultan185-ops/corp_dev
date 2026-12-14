@@ -38,3 +38,9 @@ build/
 /tmp/pdfs/
 /outputs/*/qa/
 /outputs/lab06/*.log
+
+### Local server credentials and deployment artifacts ###
+.env
+.env.*
+!.env.example
+/outputs/server-setup/

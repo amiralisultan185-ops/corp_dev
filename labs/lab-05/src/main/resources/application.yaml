@@ -44,6 +44,7 @@ management:
 info:
   app:
     name: ${spring.application.name}
+    revision: ${RENDER_GIT_COMMIT:local}
 
 app:
   jwt:

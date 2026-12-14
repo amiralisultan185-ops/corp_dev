@@ -10,3 +10,9 @@ app:
   downstream:
     base-url: http://localhost:9090
     timeout: 2s
+
+info:
+  app:
+    environment: dev
+    registration-enabled: true
+    classroom-accounts: true

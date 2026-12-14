@@ -1,8 +1,78 @@
-# Corporate Development Labs
+# Qorgau — Legal Services Marketplace
 
 One Git repository for the whole semester. The current Appointment product
 continues in `labs/lab-05`; Lab 6 extends that application in place.
 Earlier folders preserve the previous lab submissions.
+
+## Product
+
+We build **Qorgau**, a classroom marketplace of legal services around the
+existing Appointment application. People track consultation requests. This is
+one product, one Spring Boot process and one PostgreSQL database in this repository.
+The public storefront is at `/`; the sign-in view is at `/#login`.
+
+The 2026-12-13 prototype contains six services from four **fictional** companies,
+search, category/company/format filters, price sorting, service details and
+booking from a service card. Prices are demonstration values in KZT. There are
+no payments, client-document uploads, real case files or company internal data.
+A request is an expression of interest; a time slot is not reserved.
+
+| Role | Workspace | Permissions |
+| --- | --- | --- |
+| CLIENT | `/appointments` | Request a published service; read/delete eligible own requests |
+| STAFF | `/appointments` | Read the shared classroom queue; confirm or reject requests |
+| ADMIN | `/admin` | Publish/hide services, view platform counters and read all requests |
+
+Admin does not confirm requests or create requests for clients. Public
+registration always grants CLIENT. The dev-only accounts are `client` /
+`client-dev`, `employee` / `employee-dev`, and `admin` / `admin-dev`.
+The prod profile uses separate CLIENT, STAFF and ADMIN credentials configured
+through environment variables with BCrypt hashes. Public registration is dev-only.
+See [server setup and delivery](labs/lab-05/SERVER-RU.md).
+
+## Core item
+
+The core item remains **Appointment**, identified by its UUID and unique business
+key. Selecting a service supplies `serviceId` to the existing create endpoint.
+The server checks publication, derives the title/company from its catalog and
+persists the appointment, owner and service link in one transaction. Submitted
+titles cannot override catalog names. Existing API requests without `serviceId`
+retain their previous behavior.
+
+## Status table
+
+| From | To | Allowed | Business reason |
+| --- | --- | --- | --- |
+| REQUESTED | CONFIRMED | yes | A manager accepts the consultation request |
+| CONFIRMED | COMPLETED | yes | An accepted consultation can be completed |
+| REQUESTED | COMPLETED | no | The company must accept the request first |
+| COMPLETED | REQUESTED | no | Completed work must retain its final history |
+
+The existing rejection extension also supports REQUESTED → REJECTED with a
+reason. The current UI exposes confirmation and rejection; it does not expose
+a completion action.
+
+## Forbidden — why
+
+CLIENT cannot decide a request, and STAFF cannot change catalog publication.
+ADMIN manages the storefront; STAFF owns the decision on a request. Hidden
+services cannot receive new bookings, including through a direct API call.
+Hiding a service preserves previously created requests and their service link.
+Tokens stay in JavaScript memory and disappear on logout or a page reload.
+
+## Marketplace extension and course scope
+
+This extension was explicitly requested **after** the 2026-12-10 Rating 2
+snapshot. It adds a third role, catalog/admin endpoints, two catalog tables and
+one appointment column in **Flyway V5**. V1–V4 are unchanged. It exceeds the
+pasted course brief's two-role/frozen-feature scope and is not represented as
+strict compliance with that brief. The old freeze below describes the earlier
+snapshot; it is not the state of this extended prototype.
+
+The application remains a modular monolith: plain Java domain records/ports,
+application handlers, persistence adapters, configuration and the existing HTTP
+notification client. A catalog could be extracted later; it is part of this
+program today. See [the current application guide](labs/lab-05/README.md).
 
 ## Downstream
 
@@ -51,8 +121,9 @@ info are exposed: metrics, env and heapdump return **404**.
   See its README for database setup and `DEFENSE-RU.md` for defense notes.
 - `labs/lab-04` - REST create and read for the same appointment product,
   with OpenAPI documentation, environment profiles, and Actuator.
-- `labs/lab-05` - BCrypt login, 15-minute JWTs, CLIENT/STAFF roles,
-  a persisted confirmation action, and a custom auth page at `http://localhost:8080/`.
+- `labs/lab-05` - current Qorgau storefront, BCrypt login, 15-minute JWTs,
+  CLIENT/STAFF/ADMIN cabinets and persisted consultation requests at
+  `http://localhost:8080/`.
 
 ## Verify Lab 6
 
@@ -61,7 +132,8 @@ classroom `css` user/password. The default dev connection is
 `jdbc:postgresql://localhost:55432/css`; for a standard local PostgreSQL or
 the CI service on port 5432, set `CSS_DEV_DB_URL=jdbc:postgresql://localhost:5432/css`.
 Tests use the separate `appointment_lab5_test` schema. Existing V1–V4 migrations
-remain unchanged and no table, endpoint or role is added in Lab 6.
+remain unchanged. Lab 6 added no tables/endpoints/roles; the later Qorgau
+prototype adds its catalog through V5.
 
 ```powershell
 # Classroom machine: finds Java 21/Maven and starts the existing local DB.
@@ -88,18 +160,18 @@ the filter clears MDC in `finally`. Advice and 401/403 handlers only read it.
 PostgreSQL runs **on the host**. Its port must be reachable from Docker
 Desktop through `host.docker.internal`; `localhost` in the image is the
 container. Use the existing classroom database, not a second DB in the image.
-Provide a `CSS_JWT_SECRET` environment variable of at least 32 UTF-8 bytes
-before running this command. Its value is passed from your shell and is
-never written in this README, the Dockerfile or a build argument.
+Generate local-only production credentials before running this command:
+`.\labs\lab-05\tools\run.ps1 -Task prepare-prod`. The ignored `.env.render.local`
+contains the JWT secret and role hashes; never commit this file.
 
 ```powershell
 docker build -t appointment:local .
 docker run --rm --name appointment-lab6 --memory 768m -p 127.0.0.1:8080:8080 `
+  --env-file .env.render.local `
   -e SPRING_PROFILES_ACTIVE=prod `
   -e CSS_DB_URL=jdbc:postgresql://host.docker.internal:55432/css `
   -e CSS_DB_USER=css `
   -e CSS_DB_PASSWORD=css `
-  -e CSS_JWT_SECRET `
   -e APP_DOWNSTREAM_BASEURL=http://host.docker.internal:9090 `
   appointment:local
 ```
@@ -135,15 +207,20 @@ See [verification evidence](outputs/lab06/VERIFICATION.md) and the
 [CI workflow](.github/workflows/ci.yml) runs `mvn -B -ntp verify` on every
 push and pull request, using Temurin 21 and a healthy PostgreSQL 16 service.
 It uses the dev profile with `CSS_DEV_DB_URL` selecting the runner's local DB.
-There is no deploy job. The Docker image stays local.
+A second job deploys only a verified push to `main`, using the private
+`RENDER_DEPLOY_HOOK` secret and `QORGAU_PUBLIC_URL` repository variable.
+It checks public health and the deployed commit. Render auto-deploy stays off.
+Until these settings and main are configured, this is prepared CD code rather
+than a completed deployment chain. See [server setup](labs/lab-05/SERVER-RU.md).
 
 Green verify run: [Actions verify for Lab 6](https://github.com/amiralisultan185-ops/corp_dev/actions/runs/48600959001)
 at commit `0ac83ca0151a9f1c1ddd4312e707f98da5ecc180`. PostgreSQL 16,
 Temurin 21 and `mvn -B -ntp verify` completed successfully.
 
-## Rating 2 freeze
+## Rating 2 freeze — historical 2026-12-10 snapshot
 
 See [CHANGELOG.md](CHANGELOG.md). **Rating 2 is frozen as of 2026-12-10**:
 local container health is 200 and Actions verify is green. Until the defense,
-only bug fixes and README/diagram/CHANGELOG corrections are allowed. No new
-endpoints, tables, roles, services or deployment are part of this hand-in.
+only bug fixes and README/diagram/CHANGELOG corrections were in scope for that
+hand-in. The separately requested Qorgau extension above is a later expansion;
+the earlier verification figures do not verify the new catalog.

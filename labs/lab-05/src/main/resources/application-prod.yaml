@@ -3,6 +3,9 @@ spring:
     url: ${CSS_DB_URL}
     username: ${CSS_DB_USER}
     password: ${CSS_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
 
 app:
   jwt:
@@ -10,3 +13,19 @@ app:
   downstream:
     base-url: ${CSS_DOWNSTREAM_BASE_URL:http://localhost:9090}
     timeout: ${CSS_DOWNSTREAM_TIMEOUT:2s}
+  production-auth:
+    client:
+      username: ${QORGAU_CLIENT_USERNAME:defense-client}
+      password-hash: ${QORGAU_CLIENT_PASSWORD_HASH}
+    staff:
+      username: ${QORGAU_STAFF_USERNAME:defense-staff}
+      password-hash: ${QORGAU_STAFF_PASSWORD_HASH}
+    admin:
+      username: ${QORGAU_ADMIN_USERNAME:defense-admin}
+      password-hash: ${QORGAU_ADMIN_PASSWORD_HASH}
+
+info:
+  app:
+    environment: prod
+    registration-enabled: false
+    classroom-accounts: false

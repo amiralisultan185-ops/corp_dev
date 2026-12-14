@@ -151,7 +151,7 @@ class SecurityControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/actuator/env", "/actuator/heapdump", "/actuator/metrics"})
+    @ValueSource(strings = {"/actuator/env", "/actuator/heapdump", "/actuator/metrics", "/actuator/beans", "/actuator/shutdown"})
     void unexposedActuatorEndpointsAre404(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isNotFound());
         mvc.perform(get(path).with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF"))))

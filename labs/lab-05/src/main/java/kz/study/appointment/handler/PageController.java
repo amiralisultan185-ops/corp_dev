@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class PageController {
-    @GetMapping("/appointments")
+    @GetMapping({"/appointments", "/admin"})
     public String appointments() {
         // Both routes load the app shell. JavaScript keeps the JWT only in memory.
         return "forward:/index.html";
